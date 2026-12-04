@@ -233,6 +233,7 @@ Record with a clean demo dataset (Sathvika's reset script) and a quiet room, plu
 
 - [x] Google Cloud project created: **`boloflow-hackathon`** (personal account, $300 free trial active until 3 Mar 2027, no automatic charges).
 - [x] Budget alert: ₹5,000 at 50%, 90%, 100% (promotional credits excluded so alerts track real usage).
+- [x] **Models and location decided (4 Dec):** on Google Cloud use `gemini-3.8-live` (Live audio) + `gemini-3.5-flash` (text) in **`asia-south1`**, the same region as Firestore. Both were tested there (results in `.env.example`). For local Phase 0 with an AI Studio API key, use the closest available equivalents listed in AI Studio.
 
 ### Now (Phase 0)
 
@@ -249,9 +250,9 @@ Record with a clean demo dataset (Sathvika's reset script) and a quiet room, plu
 
 - [ ] Redeem the $100 credits on the project's billing account.
 - [ ] Set a budget alert (e.g. ₹5,000) on the project.
-- [ ] Enable APIs: Agent Platform (formerly Vertex AI), Cloud Run, Firestore, Cloud Build, Artifact Registry, Secret Manager, Discovery Engine (Gemini Enterprise).
-- [ ] Create Firestore (Native mode) in `asia-south1` (Mumbai), unless the Live model requires a different region.
-- [ ] Service accounts: `backend-sa` (Firestore user), `gateway-sa` (Agent Platform user), `manager-agent-sa`.
+- [x] Enable APIs: Agent Platform (formerly Vertex AI), Cloud Run, Firestore, Cloud Build, Artifact Registry, Secret Manager, Discovery Engine (Gemini Enterprise). *(done 4 Dec)*
+- [x] Create Firestore (Native mode) in `asia-south1` (Mumbai). *(done 4 Dec; the Live model works in asia-south1, so no region change needed)*
+- [x] Service accounts: `backend-sa` (Firestore user), `gateway-sa` (Agent Platform user), `manager-agent-sa`. *(done 4 Dec)*
 - [ ] Deploy backend and gateway with the scripts in `deploy/`; share URLs in the team chat.
 
 ### Day 2 (Phase 2)
@@ -268,7 +269,7 @@ Record with a clean demo dataset (Sathvika's reset script) and a quiet room, plu
 
 | Risk | Fallback |
 |---|---|
-| Live API model name or region differs from docs | Keep the model in an env var (`GEMINI_LIVE_MODEL`); check the current Live API docs on Day 1 |
+| Live API model name or region differs from docs | **Resolved 4 Dec:** `gemini-3.8-live` + `gemini-3.5-flash` in `asia-south1` on Google Cloud, both tested. Model names stay in env vars (`GEMINI_LIVE_MODEL`, `GEMINI_TEXT_MODEL`); for local AI Studio use, pick the closest equivalents AI Studio lists. Fallback if asia-south1 has problems: `gemini-3.8-live` also works in `us-central1` |
 | Sub-agent transfer is unreliable in live mode | Single voice agent with all tools (already the default) |
 | Gemini Enterprise access not ready | Show the manager agent in the ADK web UI, and clearly say Gemini Enterprise registration is the deployment target |
 | Credits arrive late | Run backend on Cloud Run free tier with a temporary billing account approved by Samar, or demo locally |

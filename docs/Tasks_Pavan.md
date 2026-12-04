@@ -4,7 +4,7 @@
 **Read first:** `BoloFlow_Implementation_Plan.md`, especially **section 4 (architecture)** and **section 6 (the shared contract)**. Sathvika builds the backend against the same contract in parallel.
 **How to report progress:** tick the checkboxes in this file, push it to your branch (`pavan/…`), and mention blockers in the 10:00 stand-up.
 
-> **Model names change often.** Never hard-code them. Read them from env vars (`GEMINI_LIVE_MODEL`, `GEMINI_TEXT_MODEL`) and pick the current Live-capable model from the Gemini Live API docs when you start.
+> **Models and location are decided (4 Dec):** on Google Cloud use **`gemini-3.8-live`** (Live audio) and **`gemini-3.5-flash`** (text) in **`asia-south1`**. Both were tested there (see the comments in `.env.example`). Still never hard-code model names: read them from env vars (`GEMINI_LIVE_MODEL`, `GEMINI_TEXT_MODEL`).
 
 ---
 
@@ -24,14 +24,15 @@
 
 - [ ] Get a Gemini API key from Google AI Studio for local testing. Once Sushma adds you as Editor, create it under the team project **`boloflow-hackathon`** so usage is covered by the trial credits. Never commit it.
 - [ ] `agent/requirements.txt`: `google-adk httpx python-dotenv`
-- [ ] `.env` (git-ignored):
+- [ ] `.env` (git-ignored), copied from `.env.example`:
   ```
   GOOGLE_GENAI_USE_VERTEXAI=FALSE
   GOOGLE_API_KEY=<your key>
-  GEMINI_LIVE_MODEL=<current Live audio model from the docs>
-  GEMINI_TEXT_MODEL=<current Flash model>
+  GEMINI_LIVE_MODEL=<closest AI Studio equivalent of gemini-3.8-live>
+  GEMINI_TEXT_MODEL=<closest AI Studio equivalent of gemini-3.5-flash>
   BACKEND_URL=http://localhost:8080
   ```
+  Models are decided: **`gemini-3.8-live` + `gemini-3.5-flash` in `asia-south1` on Google Cloud.** For local Phase 0 with an AI Studio API key, use the closest available equivalents listed in AI Studio (model names there can differ), and note the names you used in the team chat.
 - [ ] Create `agent/boloflow_agent/` with `__init__.py` and `agent.py` exposing `root_agent`. Run `adk web` and say hello by text.
 
 **Done when:** `adk web` shows the agent and it replies.
@@ -150,7 +151,7 @@ Build `gateway/main.py` following the ADK *custom audio streaming app (WebSocket
 
 ### Task P9: Deploy the gateway (2 h, with Sushma)
 
-- [ ] Switch to Google Cloud mode in env: `GOOGLE_GENAI_USE_VERTEXAI=TRUE`, `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION` (a region where the Live model is available; check the docs).
+- [ ] Switch to Google Cloud mode in env: `GOOGLE_GENAI_USE_VERTEXAI=TRUE`, `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION=asia-south1`, `GEMINI_LIVE_MODEL=gemini-3.8-live`, `GEMINI_TEXT_MODEL=gemini-3.5-flash` (decided 4 Dec; both models tested in `asia-south1` on Google Cloud).
 - [ ] `gateway/Dockerfile` that includes the `agent/` package.
 - [ ] Cloud Run settings for WebSockets: request timeout 3600 s, session affinity on, min instances 1 during the demo (avoids cold starts).
 - [ ] Live sessions have time limits. Keep demo sessions short, and reconnect cleanly if the connection drops (session resumption, if time allows).
