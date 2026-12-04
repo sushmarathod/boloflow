@@ -1,0 +1,28 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+.pytest_cache/
+venv/
+.venv/
+env/
+*.egg-info/
+
+# --- Secrets: env files (keep the template) ---
+.env
+.env.*
+!.env.example
+
+# --- Secrets: service-account / key files ---
+*-key.json
+service-account*.json
+
+# --- OS / editor ---
+.DS_Store
+# Ignore personal VS Code settings; un-ignore only files the team agrees to share.
+.vscode/*
+!.vscode/extensions.json
+
+# --- JS / build output ---
+node_modules/
+dist/
+build/
