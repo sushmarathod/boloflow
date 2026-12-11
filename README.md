@@ -8,11 +8,12 @@ BoloFlow is a voice-first agent for field sales and workplace teams. One spoken 
 
 | Person | Owns | Task file |
 |---|---|---|
-| **Sushma Rathod** (lead) | Plan, daily integration, Google Cloud setup, deployment, Gemini Enterprise registration, manager agent, demo script and video, LinkedIn posts | [Implementation Plan, section 9](docs/BoloFlow_Implementation_Plan.md) |
-| **Pavan Kuchipudi** | Voice agent (ADK + Gemini Live API), tools that call the backend, voice gateway, rep web app | [Tasks_Pavan.md](docs/Tasks_Pavan.md) |
-| **Sathvika Reddy Bobbala** | Synthetic data, mock enterprise APIs, policy engine, approvals, audit log, metrics API and dashboard, baseline form | [Tasks_Sathvika.md](docs/Tasks_Sathvika.md) |
+| **Sushma Rathod** (lead) | Plan, all MVP build steps (backend, voice agent, manager page/agent, deployment), Gemini Enterprise registration, demo script and video, LinkedIn posts | [MVP Build](docs/BoloFlow_MVP_Build.md) |
+| **Pavan Kuchipudi** | Voice demo testing in Hindi/Hinglish, second test voice (optional, when he has time) | [MVP Build: Pavan](docs/BoloFlow_MVP_Build.md#pavan-what-you-can-pick-up-only-if-you-have-time) |
 
-If something isn't in a task file, raise it in the team chat before you build it.
+The backend work previously assigned to Sathvika (data, mock APIs, policy engine, approvals, audit log, metrics) is now covered by [docs/BoloFlow_MVP_Build.md](docs/BoloFlow_MVP_Build.md). [Tasks_Sathvika.md](docs/Tasks_Sathvika.md) and [Tasks_Pavan.md](docs/Tasks_Pavan.md) remain as detailed specs that the MVP steps refer to.
+
+If something isn't in the MVP build file, it's out of scope for the 13 Dec submission.
 
 ## Folder layout
 
@@ -20,28 +21,29 @@ If something isn't in a task file, raise it in the team chat before you build it
 boloflow/
 ├── README.md
 ├── CONTRIBUTING.md
-├── .env.example          # all env vars, placeholders only (Sushma)
-├── docs/                 # plan, task files, checklist, submission, assets (Sushma)
-├── data/                 # synthetic data generator + seed JSON (Sathvika)
+├── .env.example          # all env vars, placeholders only
+├── docs/                 # plan, task files, checklist, submission, assets
+├── data/                 # synthetic data generator + seed JSON
 │   └── seed/
-├── backend/              # FastAPI mock enterprise APIs, policy, approvals, metrics (Sathvika)
+├── backend/              # FastAPI mock enterprise APIs, policy, approvals, metrics
 │   ├── routers/
 │   ├── static/           # dashboard.html, form.html
 │   └── tests/
-├── agent/                # ADK voice agent + tools (Pavan)
+├── agent/                # ADK voice agent + tools
 │   ├── boloflow_agent/
 │   └── tests/
-├── gateway/              # WebSocket voice gateway + rep web app (Pavan)
+├── gateway/              # WebSocket voice gateway + rep web app
 │   └── static/
-├── manager_agent/        # text agent for Gemini Enterprise (Sushma)
-└── deploy/               # deploy scripts (Sushma)
+├── manager_agent/        # text agent for Gemini Enterprise
+└── deploy/               # deploy scripts
 ```
 
 ## Docs
 
 - [Implementation Plan](docs/BoloFlow_Implementation_Plan.md): goals, architecture, and the **shared API contract (section 6)**
-- [Tasks: Pavan](docs/Tasks_Pavan.md)
-- [Tasks: Sathvika](docs/Tasks_Sathvika.md)
+- [MVP Build](docs/BoloFlow_MVP_Build.md): **current scope and step-by-step plan for the 13 Dec submission**
+- [Tasks: Pavan](docs/Tasks_Pavan.md) (detailed spec: voice agent, gateway)
+- [Tasks: Sathvika](docs/Tasks_Sathvika.md) (detailed spec: backend; now built by Sushma per the MVP file)
 - [Readiness Checklist](docs/BoloFlow_Readiness_Checklist.md)
 - [Idea submission (PDF)](docs/submission/BoloFlow_Idea_Submission.pdf) · [slides](docs/submission/BoloFlow_Idea_Submission.pptx) · [hackathon overview](docs/submission/Build_with_Gemini_Hackathon.pptx)
 - [Contributing guide](CONTRIBUTING.md)
@@ -50,15 +52,15 @@ boloflow/
 
 First, copy `.env.example` to `.env` and fill in your own values. Never commit `.env`.
 
-### Backend (Sathvika)
+### Backend
 
 _TODO: setup, run command (port 8080), tests, and the demo reset command (`POST /admin/reset`)._
 
-### Agent (Pavan)
+### Agent
 
 _TODO: setup and `adk web` instructions._
 
-### Gateway (Pavan)
+### Gateway (optional, M5)
 
 _TODO: setup and run command for the WebSocket gateway and rep web app._
 
