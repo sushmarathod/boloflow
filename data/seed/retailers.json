@@ -1,0 +1,177 @@
+[
+  {
+    "retailer_id": "R001",
+    "name": "Sharma Traders",
+    "area": "Ameerpet",
+    "owner": "Ramesh Sharma",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R002",
+    "name": "Sharma General Stores",
+    "area": "Malakpet",
+    "owner": "Sunita Sharma",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R003",
+    "name": "Lakshmi Kirana",
+    "area": "Secunderabad",
+    "owner": "Venkat Rao",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R004",
+    "name": "Sai Ram Provisions",
+    "area": "Begumpet",
+    "owner": "Srinivas Goud",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R005",
+    "name": "Reddy Super Bazaar",
+    "area": "Mehdipatnam",
+    "owner": "Madhavi Reddy",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R006",
+    "name": "Gupta Kirana Store",
+    "area": "Mehdipatnam",
+    "owner": "Anil Gupta",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R007",
+    "name": "Balaji Daily Needs",
+    "area": "LB Nagar",
+    "owner": "Kiran Kumar",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R008",
+    "name": "Annapurna Stores",
+    "area": "Miyapur",
+    "owner": "Padma Latha",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R009",
+    "name": "Hussain General Store",
+    "area": "Secunderabad",
+    "owner": "Imran Hussain",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R010",
+    "name": "Venkateswara Traders",
+    "area": "Kondapur",
+    "owner": "Ravi Teja",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R011",
+    "name": "New Krishna Mart",
+    "area": "Miyapur",
+    "owner": "Krishna Murthy",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R012",
+    "name": "Patel Provision Store",
+    "area": "Kondapur",
+    "owner": "Hitesh Patel",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R013",
+    "name": "Durga Kirana",
+    "area": "Malakpet",
+    "owner": "Lalitha Devi",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R014",
+    "name": "Ganesh Traders",
+    "area": "Kondapur",
+    "owner": "Ganesh Yadav",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R015",
+    "name": "Fresh Choice Mini Mart",
+    "area": "Tarnaka",
+    "owner": "Arif Khan",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R016",
+    "name": "Agarwal Stores",
+    "area": "Secunderabad",
+    "owner": "Pooja Agarwal",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R017",
+    "name": "Srinivasa Kirana",
+    "area": "Malakpet",
+    "owner": "Naresh Babu",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R018",
+    "name": "Mehta Super Store",
+    "area": "Uppal",
+    "owner": "Vikram Mehta",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R019",
+    "name": "Sri Sai Provisions",
+    "area": "Secunderabad",
+    "owner": "Bhaskar Rao",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R020",
+    "name": "Royal Daily Mart",
+    "area": "Madhapur",
+    "owner": "Salim Ahmed",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R021",
+    "name": "Jyothi General Stores",
+    "area": "Mehdipatnam",
+    "owner": "Jyothi Prasad",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R022",
+    "name": "Ayyappa Kirana",
+    "area": "Banjara Hills",
+    "owner": "Suresh Nair",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R023",
+    "name": "Verma Traders",
+    "area": "Uppal",
+    "owner": "Deepak Verma",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R024",
+    "name": "Bharat Provision Centre",
+    "area": "Mehdipatnam",
+    "owner": "Mahesh Chary",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R025",
+    "name": "Siddiqui Stores",
+    "area": "Kukatpally",
+    "owner": "Farhan Siddiqui",
+    "city": "Hyderabad"
+  }
+]

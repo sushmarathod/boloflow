@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BoloFlow · Manager approvals</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2430; --muted:#667085; --line:#e4e7ec;
+          --ok:#12805c; --no:#c4320a; --warn:#b54708; --warn-bg:#fffaeb; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { position:sticky; top:0; background:var(--card); border-bottom:1px solid var(--line); padding:14px 18px; display:flex; align-items:baseline; gap:10px; }
+  header h1 { font-size:18px; margin:0; }
+  header .sub { color:var(--muted); font-size:14px; }
+  main { max-width:720px; margin:0 auto; padding:16px; }
+  .status { color:var(--muted); font-size:13px; margin:0 0 12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:12px; }
+  .card h2 { font-size:17px; margin:0 0 4px; }
+  .meta { color:var(--muted); font-size:14px; margin-bottom:10px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; margin:6px 0 10px; }
+  td, th { text-align:left; padding:4px 0; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:500; }
+  td.num, th.num { text-align:right; }
+  .why { background:var(--warn-bg); color:var(--warn); border-radius:8px; padding:8px 10px; font-size:14px; margin-bottom:12px; }
+  .actions { display:flex; gap:10px; }
+  button { flex:1; font-size:16px; font-weight:600; padding:12px; border-radius:10px; border:0; cursor:pointer; color:#fff; }
+  button.approve { background:var(--ok); }
+  button.reject { background:var(--no); }
+  button:disabled { opacity:.5; cursor:default; }
+  .empty { text-align:center; color:var(--muted); padding:40px 0; }
+</style>
+</head>
+<body>
+<header><h1>BoloFlow</h1><span class="sub">Pending approvals · <span id="mgr"></span></span></header>
+<main>
+  <p class="status" id="status">Loading…</p>
+  <div id="list"></div>
+</main>
+<script>
+const params = new URLSearchParams(location.search);
+const MANAGER = params.get("manager") || "mgr_ravi";
+const SESSION = "manager-web-" + Math.random().toString(36).slice(2, 8);
+const inr = n => "₹" + Math.round(n).toLocaleString("en-IN");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let busy = false;
+
+document.getElementById("mgr").textContent = MANAGER;
+
+function card(a) {
+  const c = a.context || {};
+  const rows = (c.lines || []).map(l => `<tr><td>${esc(l.name)} ${esc(l.pack_size)}</td>
+      <td class="num">${l.requested}</td><td class="num">${l.confirmed}</td><td class="num">${l.backordered}</td></tr>`).join("");
+  const when = new Date(a.created_at).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+  return `<div class="card">
+    <h2>${esc(c.retailer_name || a.target_id)}${c.area ? ` <span class="meta">· ${esc(c.area)}</span>` : ""}</h2>
+    <div class="meta">${esc(c.rep_name || a.requested_by)} · ${esc(a.type)} ${esc(a.target_id)} · ${when}</div>
+    ${rows ? `<table><tr><th>Item</th><th class="num">Cartons</th><th class="num">Now</th><th class="num">Backorder</th></tr>${rows}</table>` : ""}
+    ${c.net_total != null ? `<div class="meta">Discount ${c.discount_pct}% · Total ${inr(c.net_total)}</div>` : ""}
+    <div class="why">${esc(a.reason)}</div>
+    <div class="actions">
+      <button class="approve" data-id="${esc(a.approval_id)}" data-d="approved">Approve</button>
+      <button class="reject" data-id="${esc(a.approval_id)}" data-d="rejected">Reject</button>
+    </div></div>`;
+}
+
+async function refresh() {
+  if (busy) return;
+  try {
+    const r = await fetch(`/approvals?status=pending&manager_id=${encodeURIComponent(MANAGER)}`);
+    if (!r.ok) throw new Error(r.status);
+    const items = await r.json();
+    document.getElementById("list").innerHTML = items.length
+      ? items.map(card).join("") : `<div class="empty">No pending approvals 🎉</div>`;
+    document.getElementById("status").textContent =
+      `${items.length} pending · updated ${new Date().toLocaleTimeString()}`;
+  } catch (e) {
+    document.getElementById("status").textContent = "Can't reach the backend, retrying…";
+  }
+}
+
+document.getElementById("list").addEventListener("click", async ev => {
+  const b = ev.target.closest("button[data-id]");
+  if (!b) return;
+  busy = true;
+  b.closest(".card").querySelectorAll("button").forEach(x => x.disabled = true);
+  try {
+    const r = await fetch(`/approvals/${encodeURIComponent(b.dataset.id)}/decision`, {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({decision: b.dataset.d, comment: "", actor_id: MANAGER, session_id: SESSION}),
+    });
+    if (!r.ok) alert("Could not save the decision: " + (await r.text()));
+  } finally {
+    busy = false;
+    refresh();
+  }
+});
+
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>

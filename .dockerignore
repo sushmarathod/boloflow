@@ -1,0 +1,13 @@
+# Never send secrets or local tooling into an image build context.
+.env
+.env.*
+!.env.example
+*-key.json
+service-account*.json
+.git
+.venv
+venv
+**/__pycache__
+**/.pytest_cache
+backend/tests
+docs

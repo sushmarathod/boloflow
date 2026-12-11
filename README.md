@@ -54,7 +54,28 @@ First, copy `.env.example` to `.env` and fill in your own values. Never commit `
 
 ### Backend
 
-_TODO: setup, run command (port 8080), tests, and the demo reset command (`POST /admin/reset`)._
+FastAPI mock enterprise APIs on port 8080, with an in-memory store loaded from `data/seed/`. The API contract is in [plan section 6](docs/BoloFlow_Implementation_Plan.md).
+
+```bash
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r backend/requirements-dev.txt
+
+python data/generate.py                          # regenerate seed data (deterministic; already committed)
+pytest backend/tests                             # run the tests
+cd backend && uvicorn main:app --reload --port 8080
+```
+
+- API docs: http://localhost:8080/docs
+- Manager approvals page: http://localhost:8080/manager
+- Metrics dashboard: http://localhost:8080/dashboard
+
+**Reset the demo data** before every recording (Masala Oats 1kg back to 14 cartons, no orders or approvals; the server reads `ADMIN_KEY` from `.env`):
+
+```bash
+curl -X POST http://localhost:8080/admin/reset -H "X-Admin-Key: $(grep '^ADMIN_KEY=' .env | cut -d= -f2-)"
+```
+
+Docker (build from the repo root, because the image includes `data/seed`): `docker build -f backend/Dockerfile -t boloflow-backend .`
 
 ### Agent
 

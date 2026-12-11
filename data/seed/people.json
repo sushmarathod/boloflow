@@ -1,0 +1,20 @@
+[
+  {
+    "person_id": "rep_arjun",
+    "name": "Arjun",
+    "role": "field_sales_rep",
+    "manager_id": "mgr_ravi"
+  },
+  {
+    "person_id": "rep_priya",
+    "name": "Priya",
+    "role": "field_sales_rep",
+    "manager_id": "mgr_ravi"
+  },
+  {
+    "person_id": "mgr_ravi",
+    "name": "Ravi",
+    "role": "sales_manager",
+    "manager_id": null
+  }
+]

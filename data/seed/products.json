@@ -1,0 +1,92 @@
+[
+  {
+    "sku": "P-OATS-500",
+    "name": "Masala Oats",
+    "pack_size": "500g",
+    "price_per_carton": 1800
+  },
+  {
+    "sku": "P-OATS-1KG",
+    "name": "Masala Oats",
+    "pack_size": "1kg",
+    "price_per_carton": 3200
+  },
+  {
+    "sku": "P-ATTA-5KG",
+    "name": "Whole Wheat Atta",
+    "pack_size": "5kg",
+    "price_per_carton": 1450
+  },
+  {
+    "sku": "P-ATTA-10KG",
+    "name": "Whole Wheat Atta",
+    "pack_size": "10kg",
+    "price_per_carton": 2700
+  },
+  {
+    "sku": "P-TEA-250",
+    "name": "Premium Tea Leaves",
+    "pack_size": "250g",
+    "price_per_carton": 2400
+  },
+  {
+    "sku": "P-TEA-500",
+    "name": "Premium Tea Leaves",
+    "pack_size": "500g",
+    "price_per_carton": 4500
+  },
+  {
+    "sku": "P-DAL-1KG",
+    "name": "Toor Dal",
+    "pack_size": "1kg",
+    "price_per_carton": 3600
+  },
+  {
+    "sku": "P-RICE-5KG",
+    "name": "Basmati Rice",
+    "pack_size": "5kg",
+    "price_per_carton": 3900
+  },
+  {
+    "sku": "P-OIL-1L",
+    "name": "Sunflower Oil",
+    "pack_size": "1L",
+    "price_per_carton": 2100
+  },
+  {
+    "sku": "P-OIL-5L",
+    "name": "Sunflower Oil",
+    "pack_size": "5L",
+    "price_per_carton": 2500
+  },
+  {
+    "sku": "P-NOOD-70",
+    "name": "Instant Noodles",
+    "pack_size": "70g",
+    "price_per_carton": 1150
+  },
+  {
+    "sku": "P-BISC-200",
+    "name": "Glucose Biscuits",
+    "pack_size": "200g",
+    "price_per_carton": 950
+  },
+  {
+    "sku": "P-SOAP-100",
+    "name": "Neem Bath Soap",
+    "pack_size": "100g",
+    "price_per_carton": 1300
+  },
+  {
+    "sku": "P-DET-1KG",
+    "name": "Detergent Powder",
+    "pack_size": "1kg",
+    "price_per_carton": 1750
+  },
+  {
+    "sku": "P-SALT-1KG",
+    "name": "Iodised Salt",
+    "pack_size": "1kg",
+    "price_per_carton": 600
+  }
+]

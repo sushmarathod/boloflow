@@ -1,0 +1,9 @@
+{
+  "discount_limit_pct": {
+    "rep_arjun": 3,
+    "rep_priya": 5,
+    "default": 2
+  },
+  "expense_auto_approve_inr": 5000,
+  "leave_auto_approve_days": 3
+}

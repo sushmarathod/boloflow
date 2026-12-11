@@ -1,0 +1,152 @@
+[
+  {
+    "retailer_id": "R001",
+    "outstanding": 18500,
+    "credit_limit": 250000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R002",
+    "outstanding": 48500,
+    "credit_limit": 150000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R003",
+    "outstanding": 25500,
+    "credit_limit": 75000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R004",
+    "outstanding": 33500,
+    "credit_limit": 50000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R005",
+    "outstanding": 30000,
+    "credit_limit": 150000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R006",
+    "outstanding": 30500,
+    "credit_limit": 75000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R007",
+    "outstanding": 11500,
+    "credit_limit": 100000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R008",
+    "outstanding": 500,
+    "credit_limit": 75000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R009",
+    "outstanding": 158000,
+    "credit_limit": 200000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R010",
+    "outstanding": 50500,
+    "credit_limit": 100000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R011",
+    "outstanding": 84500,
+    "credit_limit": 150000,
+    "overdue": true
+  },
+  {
+    "retailer_id": "R012",
+    "outstanding": 27000,
+    "credit_limit": 75000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R013",
+    "outstanding": 39500,
+    "credit_limit": 50000,
+    "overdue": true
+  },
+  {
+    "retailer_id": "R014",
+    "outstanding": 17500,
+    "credit_limit": 50000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R015",
+    "outstanding": 89500,
+    "credit_limit": 150000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R016",
+    "outstanding": 31000,
+    "credit_limit": 100000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R017",
+    "outstanding": 33000,
+    "credit_limit": 50000,
+    "overdue": true
+  },
+  {
+    "retailer_id": "R018",
+    "outstanding": 49500,
+    "credit_limit": 75000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R019",
+    "outstanding": 104500,
+    "credit_limit": 200000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R020",
+    "outstanding": 142000,
+    "credit_limit": 200000,
+    "overdue": true
+  },
+  {
+    "retailer_id": "R021",
+    "outstanding": 500,
+    "credit_limit": 100000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R022",
+    "outstanding": 68000,
+    "credit_limit": 200000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R023",
+    "outstanding": 16000,
+    "credit_limit": 200000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R024",
+    "outstanding": 45500,
+    "credit_limit": 100000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R025",
+    "outstanding": 38500,
+    "credit_limit": 100000,
+    "overdue": false
+  }
+]

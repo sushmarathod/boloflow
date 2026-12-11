@@ -1,0 +1,62 @@
+[
+  {
+    "sku": "P-OATS-500",
+    "available_cartons": 149
+  },
+  {
+    "sku": "P-OATS-1KG",
+    "available_cartons": 14
+  },
+  {
+    "sku": "P-ATTA-5KG",
+    "available_cartons": 126
+  },
+  {
+    "sku": "P-ATTA-10KG",
+    "available_cartons": 134
+  },
+  {
+    "sku": "P-TEA-250",
+    "available_cartons": 104
+  },
+  {
+    "sku": "P-TEA-500",
+    "available_cartons": 240
+  },
+  {
+    "sku": "P-DAL-1KG",
+    "available_cartons": 96
+  },
+  {
+    "sku": "P-RICE-5KG",
+    "available_cartons": 112
+  },
+  {
+    "sku": "P-OIL-1L",
+    "available_cartons": 223
+  },
+  {
+    "sku": "P-OIL-5L",
+    "available_cartons": 217
+  },
+  {
+    "sku": "P-NOOD-70",
+    "available_cartons": 101
+  },
+  {
+    "sku": "P-BISC-200",
+    "available_cartons": 135
+  },
+  {
+    "sku": "P-SOAP-100",
+    "available_cartons": 184
+  },
+  {
+    "sku": "P-DET-1KG",
+    "available_cartons": 181
+  },
+  {
+    "sku": "P-SALT-1KG",
+    "available_cartons": 153
+  }
+]

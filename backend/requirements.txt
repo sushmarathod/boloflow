@@ -1,0 +1,6 @@
+# Runtime dependencies of the BoloFlow backend (MVP: in-memory store, no Firestore).
+fastapi==0.167.0
+uvicorn[standard]==0.56.0
+pydantic==2.14.4
+rapidfuzz==3.14.7
+python-dotenv==1.2.4

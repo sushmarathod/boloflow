@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BoloFlow · Metrics</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2430; --muted:#667085; --line:#e4e7ec;
+          --voice:#3b5bdb; --form:#98a2b3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--card); border-bottom:1px solid var(--line); padding:14px 18px; display:flex; align-items:baseline; gap:10px; }
+  header h1 { font-size:18px; margin:0; }
+  header .sub { color:var(--muted); font-size:14px; }
+  main { max-width:900px; margin:0 auto; padding:16px; display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); }
+  .tile { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .label { color:var(--muted); font-size:14px; margin-bottom:6px; }
+  .big { font-size:34px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.1; }
+  .small { color:var(--muted); font-size:13px; margin-top:4px; }
+  .bar { display:grid; grid-template-columns:44px 1fr 56px; align-items:center; gap:8px; font-size:14px; margin-top:8px; }
+  .track { background:var(--bg); border-radius:6px; height:14px; overflow:hidden; }
+  .fill { height:100%; border-radius:6px; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  ul { list-style:none; padding:0; margin:0; font-size:15px; }
+  li { display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px solid var(--line); }
+  footer { color:var(--muted); font-size:13px; text-align:center; padding:8px; }
+</style>
+</head>
+<body>
+<header><h1>BoloFlow</h1><span class="sub">Metrics</span></header>
+<main>
+  <div class="tile">
+    <div class="label">Avg time per task</div>
+    <div class="bar"><span>Voice</span><div class="track"><div class="fill" id="vbar" style="background:var(--voice)"></div></div><span class="num" id="vsec">–</span></div>
+    <div class="bar"><span>Form</span><div class="track"><div class="fill" id="fbar" style="background:var(--form)"></div></div><span class="num" id="fsec">–</span></div>
+  </div>
+  <div class="tile">
+    <div class="label">Tasks completed</div>
+    <div class="big" id="done">–</div>
+    <div class="small" id="rate"></div>
+  </div>
+  <div class="tile">
+    <div class="label">Actions per instruction</div>
+    <div class="big" id="actions">–</div>
+    <div class="small">avg writes per completed task</div>
+  </div>
+  <div class="tile">
+    <div class="label">Languages</div>
+    <ul id="langs"><li><span>–</span></li></ul>
+  </div>
+</main>
+<footer id="status">Loading…</footer>
+<script>
+const LANG = {en:"English", hi:"Hindi", te:"Telugu", "hi-en":"Hinglish", "te-en":"Telugu-English", unknown:"Unknown"};
+const $ = id => document.getElementById(id);
+const sec = v => v == null ? "–" : `${Math.round(v)} s`;
+
+async function refresh() {
+  try {
+    const r = await fetch("/metrics/summary");
+    if (!r.ok) throw new Error(r.status);
+    const s = await r.json();
+    const v = s.avg_task_seconds.voice, f = s.avg_task_seconds.form;
+    const max = Math.max(v || 0, f || 0) || 1;
+    $("vbar").style.width = `${(v || 0) / max * 100}%`;
+    $("fbar").style.width = `${(f || 0) / max * 100}%`;
+    $("vsec").textContent = sec(v);
+    $("fsec").textContent = sec(f);
+    $("done").textContent = s.tasks_completed;
+    $("rate").textContent = s.completion_rate == null ? "no tasks yet"
+      : `${Math.round(s.completion_rate * 100)}% completion · ${s.tasks_failed} failed`;
+    $("actions").textContent = s.avg_actions_per_task ?? "–";
+    const langs = Object.entries(s.tasks_by_language).sort((a, b) => b[1] - a[1]);
+    $("langs").replaceChildren(...(langs.length ? langs : [["–", ""]]).map(([k, n]) => {
+      const li = document.createElement("li");
+      const a = document.createElement("span"); a.textContent = LANG[k] || k;
+      const b = document.createElement("span"); b.className = "num"; b.textContent = n;
+      li.append(a, b);
+      return li;
+    }));
+    $("status").textContent = `Updated ${new Date().toLocaleTimeString()} · refreshes every 5 s`;
+  } catch (e) {
+    $("status").textContent = "Can't reach the backend, retrying…";
+  }
+}
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>
