@@ -146,10 +146,10 @@ Commit and push.
 ```
 
 **Check (use a headset):**
-- [ ] Speak the Hinglish demo instruction. The full flow works by voice.
-- [ ] Interrupt the agent mid-sentence; it stops and listens.
-- [ ] Do one run with background noise (fan/TV).
-- [ ] **Record a backup screen recording of this working** (QuickTime). If everything else fails, this is the demo.
+- [x] Speak the Hinglish demo instruction. The full flow works by voice.
+- [x] Interrupt the agent mid-sentence; it stops and listens.
+- [x] Do one run with background noise (fan/TV).
+- [x] **Record a backup screen recording of this working** (QuickTime). If everything else fails, this is the demo.
 
 ---
 
@@ -166,7 +166,7 @@ Commit and push.
 ```
 
 **Check:**
-- [ ] Both the manager page and the manager agent can approve; the rep side sees the result.
+- [x] Both the manager page and the manager agent can approve; the rep side sees the result.
 
 ---
 
