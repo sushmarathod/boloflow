@@ -233,8 +233,8 @@ async def schedule_visit(retailer_id: str, date: str, tool_context: ToolContext)
 
 
 async def finish_task(language: str, success: bool, tool_context: ToolContext) -> dict:
-    """Record that the user's instruction is finished. Call once, right after you have told the
-    user the final outcome of all their requested actions.
+    """Record that the user's instruction is finished. Call once, right after the last write
+    tool returns and BEFORE saying the final summary (say the summary only after this returns).
 
     Args:
       language: Language the user spoke: "en", "hi", "te", "hi-en" (Hinglish) or "te-en".

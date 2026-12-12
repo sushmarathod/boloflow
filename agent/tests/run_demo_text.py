@@ -59,10 +59,11 @@ async def send(runner, session_id: str, text: str) -> tuple[str, list[str]]:
         for resp in event.get_function_responses():
             print(f"   ↩  {resp.name} → {short(resp.response)}")
         if event.content and event.content.parts and event.author != "user":
-            reply += [p.text for p in event.content.parts if p.text and not p.thought]
-    text_reply = " ".join(reply).strip()
-    print(f"🤖 AGENT ({time.perf_counter() - t0:.1f} s): {text_reply}")
-    return text_reply, tools
+            texts = [p.text.strip() for p in event.content.parts if p.text and not p.thought]
+            if any(texts):
+                reply.append(" ".join(t for t in texts if t))
+                print(f"🤖 AGENT ({time.perf_counter() - t0:.1f} s): {reply[-1]}")
+    return reply, tools
 
 
 def backend(method: str, path: str, **kw):
@@ -102,16 +103,14 @@ async def main() -> int:
                 await send(runner, session.id, text)
 
     all_tools: list[str] = []
-    for turn in DEMO_TURNS:
+    final_reply: list[str] = []
+    turns = DEMO_TURNS + ["haan"] * MAX_EXTRA_YES  # extra "haan" only if the agent asks again
+    for turn in turns:
         if "finish_task" in all_tools:
             break
-        _, tools = await send(runner, session.id, turn)
+        reply, tools = await send(runner, session.id, turn)
         all_tools += tools
-    for _ in range(MAX_EXTRA_YES):  # agent asked to confirm again instead of acting
-        if "finish_task" in all_tools:
-            break
-        _, tools = await send(runner, session.id, "haan")
-        all_tools += tools
+        final_reply = reply
 
     if args.approve:
         pending = backend("GET", "/approvals", params={"status": "pending", "manager_id": "mgr_ravi"})
@@ -132,7 +131,15 @@ async def main() -> int:
     expected = ["log_visit", "create_order", "set_payment_due", "schedule_visit", "finish_task"]
     missing = [t for t in expected if t not in all_tools]
     print("All demo tools called ✅" if not missing else f"Missing tool calls ❌ {missing}")
-    return 0 if not missing else 2
+    final = " ".join(final_reply).lower()
+    checks = {
+        "final summary said exactly once": len(final_reply) == 1,
+        "approver named (Ravi)": "ravi" in final,
+        "no 'aapki limit' / 'your limit'": "aapki limit" not in final and "your limit" not in final,
+    }
+    for name, ok in checks.items():
+        print(f"{'✅' if ok else '❌'} {name}")
+    return 0 if not missing and all(checks.values()) else 2
 
 
 if __name__ == "__main__":
