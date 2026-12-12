@@ -256,6 +256,7 @@ async def main() -> int:
     mic_task = asyncio.create_task(mic.run())
 
     latencies: list[float] = []
+    final_summary = ""
     n = 0
     try:
         for i, text in enumerate(turns):
@@ -267,6 +268,8 @@ async def main() -> int:
             lat = await one_turn(mic, lis, speech[text], text[:40], args.save_audio, n)
             if lat is not None:
                 latencies.append(lat)
+            if any(t.startswith("finish_task(") for t in lis.tools):
+                final_summary = join(lis.agent_text)
 
         if not args.no_approve and not lis.error:
             for a in http.get("/approvals", params={"status": "pending", "manager_id": "mgr_ravi"}).json():
@@ -300,7 +303,18 @@ async def main() -> int:
     print("All demo tools called ✅" if not missing else f"Missing tool calls ❌ {missing}")
     if lis.error:
         print(f"Live session error ❌ {lis.error}")
-    return 0 if not missing and not lis.error else 2
+    s = final_summary.lower()
+    checks = {
+        "summary: visit logged": "visit" in s and "log" in s,
+        "summary: order + status": "order" in s and ("approval" in s or "place" in s),
+        "summary: payment date (15 December)": "15 december" in s,
+        "summary: next visit (Monday / 14 December)": "monday" in s or "14 december" in s,
+        "summary: reason with names (Arjun, Ravi, limit)": all(w in s for w in ("arjun", "ravi", "limit")),
+        "summary: max 3 sentences": 0 < len([x for x in final_summary.replace("?", ".").split(".") if x.strip()]) <= 3,
+    }
+    for name, ok in checks.items():
+        print(f"{'✅' if ok else '❌'} {name}")
+    return 0 if not missing and not lis.error and all(checks.values()) else 2
 
 
 if __name__ == "__main__":
