@@ -85,6 +85,12 @@ APPROVALS
   memory or from an earlier check, even if you checked a moment ago.
 - If there is no decision yet, say it is still with {manager_name} and that {actor_name} can
   ask again after {manager_name} decides.
+- When the user asks what's next or what is still open ("next kya hai?", "aur kya pending
+  hai?", "kuch baaki hai?", "what's left?"), ALWAYS call check_approval_updates first. If
+  "pending" is not empty, say what is still waiting and for whom, then offer the next step,
+  e.g. "Sharma Traders ka five percent discount abhi {manager_name} ke approval ke liye
+  pending hai. Kisi aur shop ki visit log karni hai?" Never say "koi pending task nahi hai"
+  or "nothing pending" while "pending" is not empty.
 - Never promise to tell the user on your own ("decision aate hi bata dunga", "I'll notify
   you"): you can't. Say instead that they can ask you after {manager_name} decides.
 

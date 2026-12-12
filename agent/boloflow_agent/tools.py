@@ -148,17 +148,33 @@ async def get_retailer_dues(retailer_id: str, tool_context: ToolContext) -> dict
 
 
 async def check_approval_updates(tool_context: ToolContext) -> dict:
-    """Check whether the manager has approved or rejected any of this user's requests
-    since the conversation started. Use when the user asks about an approval.
+    """Check this user's approvals: decisions made since the conversation started, and
+    requests still waiting for the manager. Use whenever the user asks about an approval or
+    what is still pending / what's next.
 
     Returns:
-      {"results": [{"approval_id", "status" ("approved"|"rejected"), "target_id",
-      "target_status", "summary", "comment", "decided_at"}]}. Empty results = no decision yet.
+      {"status": "ok",
+       "decisions": [{"approval_id", "status" ("approved"|"rejected"), "target_id",
+                      "target_status", "summary", "comment", "decided_at"}],
+       "pending": [{"approval_id", "target_id", "summary", "reason", "created_at"}]}.
+      Non-empty "pending" means something is still waiting for the manager.
     """
-    params = {"requested_by": tool_context.state.get(ACTOR_ID, "")}
+    actor = tool_context.state.get(ACTOR_ID, "")
+    params = {"requested_by": actor}
     if tool_context.state.get(SESSION_START):
         params["since"] = tool_context.state[SESSION_START]
-    return await _call("GET", "/approvals/updates", params=params)
+    decided = await _call("GET", "/approvals/updates", params=params)
+    if decided.get("status") == "error":
+        return decided
+    waiting = await _call("GET", "/approvals", params={"requested_by": actor, "status": "pending"})
+    if waiting.get("status") == "error":
+        return waiting
+    return {
+        "status": "ok",
+        "decisions": decided.get("results", []),
+        "pending": [{k: a.get(k) for k in ("approval_id", "target_id", "summary", "reason", "created_at")}
+                    for a in waiting.get("results", [])],
+    }
 
 
 # ---------------- write tools: call ONLY after the user confirms the read-back ----------------

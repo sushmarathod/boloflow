@@ -44,10 +44,12 @@ APP, USER = "boloflow_agent", "rep_arjun"
 BACKEND = os.getenv("BACKEND_URL", "http://localhost:8080").rstrip("/")
 # After the manager approves: approval questions (each must trigger check_approval_updates)
 # and small talk (must be answered in the same style).
+NEXT_WHILE_PENDING = "Next kya hai?"  # asked while the approval is still pending
 AFTER_APPROVAL = [FOLLOW_UP_AFTER_APPROVAL, "Are you sure? Ek baar check karo.", "Thank you"]
 HINDI_NUMBER_WORDS = re.compile(
     r"\b(paanch|panch|chhe|chhah|saat|aath|gyarah|barah|terah|chaudah|pandrah|solah|satrah|"
     r"atharah|unnis|bees|tees|chalis|pachaas|pachas|hazaar|hazar|pratishat|teen|chaar)\b")
+NOTHING_PENDING = re.compile(r"(koi|kuch bhi) pending.{0,25}nahi|nothing (is )?pending|no pending")
 PROMISE = re.compile(r"bata (d|doo|du)nga|bata dungi|notify|inform you|let you know")
 USER_VOICE = "Charon"         # the simulated rep's voice (different from the agent's)
 IN_RATE, OUT_RATE = 16000, 24000
@@ -252,8 +254,9 @@ async def main() -> int:
     print(f"Agent model: {MODEL} · agent voice: {VOICE} · user voice: {USER_VOICE}")
     print("Synthesising user turns…")
     turns = DEMO_TURNS + ["haan", "haan"]
-    audio = await asyncio.gather(*(synthesise(client, t) for t in turns + AFTER_APPROVAL))
-    speech = dict(zip(turns + AFTER_APPROVAL, audio))
+    extra = [NEXT_WHILE_PENDING] + AFTER_APPROVAL
+    audio = await asyncio.gather(*(synthesise(client, t) for t in turns + extra))
+    speech = dict(zip(turns + extra, audio))
 
     runner = InMemoryRunner(agent=root_agent, app_name=APP)
     session = await runner.session_service.create_session(app_name=APP, user_id=USER)
@@ -270,6 +273,7 @@ async def main() -> int:
     spoken: list[str] = []            # everything the agent said, per turn
     approval_turn_checks: list[bool] = []
     small_talk_reply = ""
+    next_reply, next_checked = "", False
     n = 0
     try:
         for i, text in enumerate(turns):
@@ -284,6 +288,15 @@ async def main() -> int:
             spoken.append(join(lis.agent_text))
             if any(t.startswith("finish_task(") for t in lis.tools):
                 final_summary = join(lis.agent_text)
+
+        if not lis.error and "finish_task" in lis.all_tools:
+            n += 1
+            lat = await one_turn(mic, lis, speech[NEXT_WHILE_PENDING], NEXT_WHILE_PENDING, args.save_audio, n)
+            if lat is not None:
+                latencies.append(lat)
+            next_reply = join(lis.agent_text)
+            spoken.append(next_reply)
+            next_checked = any(t.startswith("check_approval_updates(") for t in lis.tools)
 
         if not args.no_approve and not lis.error:
             for a in http.get("/approvals", params={"status": "pending", "manager_id": "mgr_ravi"}).json():
@@ -345,6 +358,10 @@ async def main() -> int:
         "every approval question called check_approval_updates":
             args.no_approve or (len(approval_turn_checks) == 2 and all(approval_turn_checks)),
         "no promise to notify": not PROMISE.search(everything.lower()),
+        "'Next kya hai?' called check_approval_updates": next_checked,
+        "'Next kya hai?' mentions the pending approval and Ravi":
+            "pending" in next_reply.lower() and "ravi" in next_reply.lower(),
+        "never says nothing is pending while pending": not NOTHING_PENDING.search(next_reply.lower()),
         "small talk answered in Hinglish": args.no_approve or bool(re.search(
             r"\b(hai|ho|kuch|aur|batana|batayein|bataiye|ji|koi|toh|kya)\b", small_talk_reply.lower())),
     })

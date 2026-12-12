@@ -46,7 +46,7 @@ def test_read_tools(ctx):
     assert {x["sku"] for x in p["results"]} >= {"P-OATS-500", "P-OATS-1KG"}
     assert run(tools.check_stock("P-OATS-1KG", ctx)) == {"sku": "P-OATS-1KG", "available_cartons": 14}
     assert run(tools.get_retailer_dues("R001", ctx))["overdue"] is False
-    assert run(tools.check_approval_updates(ctx)) == {"status": "ok", "results": []}
+    assert run(tools.check_approval_updates(ctx)) == {"status": "ok", "decisions": [], "pending": []}
 
 
 def test_errors_never_raise(ctx, monkeypatch):
@@ -91,11 +91,16 @@ def test_full_flow_writes_and_metrics(ctx):
     writes = store.list("audit_log", session_id="tool-test")
     assert writes and all(e["actor_id"] == "rep_arjun" for e in writes)
 
+    pend = run(tools.check_approval_updates(ctx))
+    assert pend["decisions"] == [] and [p["approval_id"] for p in pend["pending"]] == [order["approval_id"]]
+
     # manager approves -> rep-side update
     run(tools._call("POST", f"/approvals/{order['approval_id']}/decision",
                     json={"decision": "approved", "actor_id": "mgr_ravi"}))
-    upd = run(tools.check_approval_updates(ctx))["results"]
+    after = run(tools.check_approval_updates(ctx))
+    upd = after["decisions"]
     assert upd[0]["status"] == "approved" and upd[0]["target_status"] == "placed"
+    assert after["pending"] == []
 
 
 def test_set_payment_due_ignores_invented_order_id(ctx):
