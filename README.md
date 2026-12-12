@@ -29,12 +29,12 @@ boloflow/
 │   ├── routers/
 │   ├── static/           # dashboard.html, form.html
 │   └── tests/
-├── agent/                # ADK voice agent + tools
-│   ├── boloflow_agent/
+├── agent/                # ADK agents (run `adk web` from here; both appear in the dropdown)
+│   ├── boloflow_agent/   # rep's field-sales voice agent + tools
+│   ├── manager_agent/    # manager's text agent (approvals, team summary), for Gemini Enterprise
 │   └── tests/
 ├── gateway/              # WebSocket voice gateway + rep web app
 │   └── static/
-├── manager_agent/        # text agent for Gemini Enterprise
 └── deploy/               # deploy scripts
 ```
 
@@ -98,6 +98,8 @@ BOLOFLOW_MODEL=gemini-3.8-live ../.venv/bin/adk web   # then choose boloflow_age
 ```
 
 In the dev UI, click the **phone icon ("Call")** next to the message box, allow the microphone and speak. The hang-up icon ends the call. Transcripts of both sides appear in the chat. In this mode, use the Call button rather than typing: the Live model is for audio. Restart `adk web` without `BOLOFLOW_MODEL` to go back to text. The voice is `BOLOFLOW_VOICE` (default Puck).
+
+**Manager agent (`manager_agent`, text).** Pick `manager_agent` in the same `adk web` dropdown and try: *"Show pending approvals"*, *"Approve the Sharma Traders discount"* (it asks you to confirm, then decides only after "yes"), *"Summarise today's visits"*. Model `MANAGER_MODEL` (default `gemini-3.5-flash`), location `MANAGER_LOCATION` (default `GOOGLE_CLOUD_LOCATION`). Scripted check with timings: `python agent/manager_agent/tests/run_demo_manager.py`.
 
 Automated voice check (synthesised speech through the same live path, prints transcripts, tool calls and latency):
 

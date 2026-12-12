@@ -115,7 +115,7 @@ boloflow/
 │   ├── main.py
 │   ├── static/index.html, app.js
 │   └── Dockerfile
-├── manager_agent/              # Sushma: text agent for Gemini Enterprise
+├── agent/manager_agent/        # Sushma: text agent for Gemini Enterprise (moved under agent/ on 12 Dec so adk web lists it)
 │   └── agent.py
 └── deploy/                     # Sushma: deploy scripts
     ├── deploy_backend.sh
@@ -166,6 +166,7 @@ Base URL: `BACKEND_URL` (local: `http://localhost:8080`). All bodies are JSON. E
 | GET | `/audit?session_id=…` | Audit trail for a session |
 | POST | `/metrics/events` | `{session_id, event: "task_start" \| "task_complete" \| "task_failed", language, actions_count, channel: "voice" \| "form"}` |
 | GET | `/metrics/summary` | Aggregates for the dashboard |
+| GET | `/reports/team-summary?manager_id=mgr_ravi&date=YYYY-MM-DD` | Per rep for one day (default today, IST): `visits_logged`, `visits_scheduled`, `orders` (with `status`), `approvals_pending`, plus `totals`. Used by the manager agent's `team_summary_today` (added 12 Dec) |
 | POST | `/admin/reset` | Reload the demo seed data (header `X-Admin-Key`) |
 
 ### Policy rules (implemented in `backend/policy.py`)

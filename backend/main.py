@@ -17,7 +17,7 @@ from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 from fastapi.responses import FileResponse  # noqa: E402
 
 from audit import AuditMiddleware  # noqa: E402
-from routers import admin, approvals, field_sales, metrics  # noqa: E402
+from routers import admin, approvals, field_sales, metrics, reports  # noqa: E402
 from store import get_store  # noqa: E402
 
 STATIC = Path(__file__).resolve().parent / "static"
@@ -39,6 +39,7 @@ app.add_middleware(AuditMiddleware)  # added last = outermost, so it sees every 
 app.include_router(field_sales.router)
 app.include_router(approvals.router)
 app.include_router(metrics.router)
+app.include_router(reports.router)
 app.include_router(admin.router)
 # TODO(post-MVP, Workplace pack): /hr/leave-balance, /hr/leave, /hr/timesheets, /hr/expenses.
 
