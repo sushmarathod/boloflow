@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import os
+import re
 import statistics
 import sys
 import time
@@ -41,6 +42,13 @@ from run_demo_text import DEMO_TURNS, FOLLOW_UP_AFTER_APPROVAL  # noqa: E402
 
 APP, USER = "boloflow_agent", "rep_arjun"
 BACKEND = os.getenv("BACKEND_URL", "http://localhost:8080").rstrip("/")
+# After the manager approves: approval questions (each must trigger check_approval_updates)
+# and small talk (must be answered in the same style).
+AFTER_APPROVAL = [FOLLOW_UP_AFTER_APPROVAL, "Are you sure? Ek baar check karo.", "Thank you"]
+HINDI_NUMBER_WORDS = re.compile(
+    r"\b(paanch|panch|chhe|chhah|saat|aath|gyarah|barah|terah|chaudah|pandrah|solah|satrah|"
+    r"atharah|unnis|bees|tees|chalis|pachaas|pachas|hazaar|hazar|pratishat|teen|chaar)\b")
+PROMISE = re.compile(r"bata (d|doo|du)nga|bata dungi|notify|inform you|let you know")
 USER_VOICE = "Charon"         # the simulated rep's voice (different from the agent's)
 IN_RATE, OUT_RATE = 16000, 24000
 CHUNK_S = 0.1                 # 100 ms mic chunks
@@ -117,6 +125,7 @@ class Listener:
     def __init__(self, trace: bool = False):
         self.reset_turn()
         self.all_tools: list[str] = []
+        self.calls: list[tuple[str, dict]] = []
         self.error: str | None = None
         self.trace = trace
         self.t0 = time.perf_counter()
@@ -139,6 +148,7 @@ class Listener:
                 add_transcript(self.agent_text, ev.output_transcription)
                 for call in ev.get_function_calls():
                     self.tools.append(f"{call.name}({dict(call.args or {})})")
+                    self.calls.append((call.name, dict(call.args or {})))
                     self.all_tools.append(call.name)
                 for resp in ev.get_function_responses():
                     r = resp.response or {}
@@ -242,8 +252,8 @@ async def main() -> int:
     print(f"Agent model: {MODEL} · agent voice: {VOICE} · user voice: {USER_VOICE}")
     print("Synthesising user turns…")
     turns = DEMO_TURNS + ["haan", "haan"]
-    audio = await asyncio.gather(*(synthesise(client, t) for t in turns + [FOLLOW_UP_AFTER_APPROVAL]))
-    speech = dict(zip(turns + [FOLLOW_UP_AFTER_APPROVAL], audio))
+    audio = await asyncio.gather(*(synthesise(client, t) for t in turns + AFTER_APPROVAL))
+    speech = dict(zip(turns + AFTER_APPROVAL, audio))
 
     runner = InMemoryRunner(agent=root_agent, app_name=APP)
     session = await runner.session_service.create_session(app_name=APP, user_id=USER)
@@ -257,6 +267,9 @@ async def main() -> int:
 
     latencies: list[float] = []
     final_summary = ""
+    spoken: list[str] = []            # everything the agent said, per turn
+    approval_turn_checks: list[bool] = []
+    small_talk_reply = ""
     n = 0
     try:
         for i, text in enumerate(turns):
@@ -268,6 +281,7 @@ async def main() -> int:
             lat = await one_turn(mic, lis, speech[text], text[:40], args.save_audio, n)
             if lat is not None:
                 latencies.append(lat)
+            spoken.append(join(lis.agent_text))
             if any(t.startswith("finish_task(") for t in lis.tools):
                 final_summary = join(lis.agent_text)
 
@@ -276,11 +290,18 @@ async def main() -> int:
                 http.post(f"/approvals/{a['approval_id']}/decision", json={
                     "decision": "approved", "comment": "OK", "actor_id": "mgr_ravi"}).raise_for_status()
                 print(f"\n🧑‍💼 MANAGER approved {a['approval_id']}")
-            n += 1
-            lat = await one_turn(mic, lis, speech[FOLLOW_UP_AFTER_APPROVAL], FOLLOW_UP_AFTER_APPROVAL,
-                                 args.save_audio, n)
-            if lat is not None:
-                latencies.append(lat)
+            for text in AFTER_APPROVAL:
+                if lis.error:
+                    break
+                n += 1
+                lat = await one_turn(mic, lis, speech[text], text, args.save_audio, n)
+                if lat is not None:
+                    latencies.append(lat)
+                spoken.append(join(lis.agent_text))
+                if text == "Thank you":
+                    small_talk_reply = join(lis.agent_text)
+                else:
+                    approval_turn_checks.append(any(t.startswith("check_approval_updates(") for t in lis.tools))
     finally:
         mic.stopped = True
         queue.close()
@@ -307,11 +328,26 @@ async def main() -> int:
     checks = {
         "summary: visit logged": "visit" in s and "log" in s,
         "summary: order + status": "order" in s and ("approval" in s or "place" in s),
-        "summary: payment date (15 December)": "15 december" in s,
-        "summary: next visit (Monday / 14 December)": "monday" in s or "14 december" in s,
+        "summary: payment date (fifteen December)": "fifteen december" in s or "15 december" in s,
+        "summary: next visit (Monday / fourteen December)": "monday" in s or "fourteen december" in s,
         "summary: reason with names (Arjun, Ravi, limit)": all(w in s for w in ("arjun", "ravi", "limit")),
         "summary: max 3 sentences": 0 < len([x for x in final_summary.replace("?", ".").split(".") if x.strip()]) <= 3,
     }
+    everything = " ".join(spoken)
+    digits = re.findall(r"\S*\d\S*", everything)
+    hindi = HINDI_NUMBER_WORDS.findall(everything.lower())
+    orders = [a for name, a in lis.calls if name == "create_order"]
+    checks.update({
+        f"spoken numbers: no digits {digits[:6] if digits else ''}": not digits,
+        f"spoken numbers: no Hindi number words {hindi[:6] if hindi else ''}": not hindi,
+        "create_order called once, allow_backorder=true first time":
+            len(orders) == 1 and orders[0].get("allow_backorder") is True,
+        "every approval question called check_approval_updates":
+            args.no_approve or (len(approval_turn_checks) == 2 and all(approval_turn_checks)),
+        "no promise to notify": not PROMISE.search(everything.lower()),
+        "small talk answered in Hinglish": args.no_approve or bool(re.search(
+            r"\b(hai|ho|kuch|aur|batana|batayein|bataiye|ji|koi|toh|kya)\b", small_talk_reply.lower())),
+    })
     for name, ok in checks.items():
         print(f"{'✅' if ok else '❌'} {name}")
     return 0 if not missing and not lis.error and all(checks.values()) else 2
