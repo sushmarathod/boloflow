@@ -3,7 +3,7 @@
 Model: env BOLOFLOW_MODEL, defaulting to GEMINI_TEXT_MODEL, so the same agent runs with the
 text model for testing and with the Live model (e.g. gemini-3.8-live) for voice.
 
-Voice: env BOLOFLOW_VOICE (a Gemini prebuilt voice name, default Kore). It is set on the model,
+Voice: env BOLOFLOW_VOICE (a Gemini prebuilt voice name, default Puck). It is set on the model,
 so it applies to every live session, including `adk web`, whose RunConfig sets no voice.
 Input and output audio transcription are on by default in ADK's RunConfig.
 """
@@ -29,7 +29,7 @@ from .prompts import INSTRUCTION  # noqa: E402
 from .tools import ALL_TOOLS  # noqa: E402
 
 MODEL = os.getenv("BOLOFLOW_MODEL") or os.getenv("GEMINI_TEXT_MODEL") or "gemini-3.5-flash"
-VOICE = os.getenv("BOLOFLOW_VOICE") or "Kore"
+VOICE = os.getenv("BOLOFLOW_VOICE") or "Puck"
 
 # speech_config is only used when a live (audio) session connects; text mode ignores it.
 llm = Gemini(model=MODEL, speech_config=types.SpeechConfig(

@@ -41,7 +41,7 @@ from run_demo_text import DEMO_TURNS, FOLLOW_UP_AFTER_APPROVAL  # noqa: E402
 
 APP, USER = "boloflow_agent", "rep_arjun"
 BACKEND = os.getenv("BACKEND_URL", "http://localhost:8080").rstrip("/")
-USER_VOICE = "Puck"           # the simulated rep's voice
+USER_VOICE = "Charon"         # the simulated rep's voice (different from the agent's)
 IN_RATE, OUT_RATE = 16000, 24000
 CHUNK_S = 0.1                 # 100 ms mic chunks
 QUIET_AFTER_TURN_S = 2.5      # turn is over after turn_complete + this much quiet
