@@ -41,9 +41,9 @@
 
 Do these by hand first:
 
-- [ ] Confirm the deadline date/time and what to submit (video length, video host, repo link, live URL) on the dashboard. Write it at the top of this file.
-- [ ] Redeem the **$100 coupon** in your **personal Gmail** Chrome profile, on the billing account linked to `boloflow-hackathon`. Note the expiry.
-- [ ] Save this file as `docs/BoloFlow_MVP_Build.md` in the repo (Claude Code does it in the prompt below).
+- [x] Confirm the deadline date/time and what to submit (video length, video host, repo link, live URL) on the dashboard. Write it at the top of this file.
+- [x] Redeem the **$100 coupon** in your **personal Gmail** Chrome profile, on the billing account linked to `boloflow-hackathon`. Note the expiry.
+- [x] Save this file as `docs/BoloFlow_MVP_Build.md` in the repo (Claude Code does it in the prompt below).
 
 **Prompt for Claude Code:**
 
@@ -95,8 +95,8 @@ Run the tests and show me the results. Then start the server on port 8080 and gi
 ```
 
 **Check:**
-- [ ] All tests pass.
-- [ ] `http://localhost:8080/docs` opens. Create an order with 5% discount for Sharma Traders via `/docs` → it shows up on `/manager` → Approve → status becomes `placed`.
+- [x] All tests pass.
+- [x] `http://localhost:8080/docs` opens. Create an order with 5% discount for Sharma Traders via `/docs` → it shows up on `/manager` → Approve → status becomes `placed`.
 
 **Fallback if over time:** skip the dashboard page and the metrics tests; keep everything else.
 
@@ -122,9 +122,9 @@ Make sure the backend is running on :8080, run the script, fix issues, then tell
 ```
 
 **Check (text, in `adk web`, choose `boloflow_agent`):**
-- [ ] Type the Hinglish demo instruction. The agent asks the pack-size question, offers the backorder, reads back, waits for "haan", then reports the order as pending approval with the reason.
-- [ ] `/manager` shows the approval; after approving, asking the agent "approval ka kya hua?" reports it approved.
-- [ ] `/dashboard` shows one completed task with 4+ actions.
+- [x] Type the Hinglish demo instruction. The agent asks the pack-size question, offers the backorder, reads back, waits for "haan", then reports the order as pending approval with the reason.
+- [x] `/manager` shows the approval; after approving, asking the agent "approval ka kya hua?" reports it approved.
+- [x] `/dashboard` shows one completed task with 4+ actions.
 
 **Fallback if over time:** drop `check_approval_updates` from the voice flow; show the approval only on the manager page.
 
