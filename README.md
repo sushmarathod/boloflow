@@ -79,7 +79,16 @@ Docker (build from the repo root, because the image includes `data/seed`): `dock
 
 ### Agent
 
-_TODO: setup and `adk web` instructions._
+ADK field-sales agent in `agent/boloflow_agent/`. It uses Google Cloud mode with your Application Default Credentials (`gcloud auth application-default login`) and the settings in `.env`. The model is `BOLOFLOW_MODEL`, which defaults to `GEMINI_TEXT_MODEL`. The backend must be running on `BACKEND_URL`.
+
+```bash
+pip install -r agent/requirements.txt
+pytest agent/tests                                     # tool tests (no server or model needed)
+python agent/tests/run_demo_text.py --reset --approve  # full demo conversation in text, against the local backend
+cd agent && adk web                                    # dev UI at http://localhost:8000, choose boloflow_agent
+```
+
+Demo instruction: *"Sharma Traders visit ho gaya. 20 cartons Masala Oats, 5% discount chahiye. Payment 15 tareekh tak. Next visit Monday ko rakh do."*
 
 ### Gateway (optional, M5)
 
