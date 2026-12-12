@@ -90,6 +90,21 @@ cd agent && adk web                                    # dev UI at http://localh
 
 Demo instruction: *"Sharma Traders visit ho gaya. 20 cartons Masala Oats, 5% discount chahiye. Payment 15 tareekh tak. Next visit Monday ko rakh do."*
 
+**Voice (Gemini Live, `gemini-3.8-live` in asia-south1).** Use a headset so the agent doesn't hear itself.
+
+```bash
+cd agent
+BOLOFLOW_MODEL=gemini-3.8-live ../.venv/bin/adk web   # then choose boloflow_agent
+```
+
+In the dev UI, click the **phone icon ("Call")** next to the message box, allow the microphone and speak. The hang-up icon ends the call. Transcripts of both sides appear in the chat. In this mode, use the Call button rather than typing: the Live model is for audio. Restart `adk web` without `BOLOFLOW_MODEL` to go back to text. The voice is `BOLOFLOW_VOICE` (default Kore).
+
+Automated voice check (synthesised speech through the same live path, prints transcripts, tool calls and latency):
+
+```bash
+python agent/tests/run_demo_live.py --reset --trace
+```
+
 ### Gateway (optional, M5)
 
 _TODO: setup and run command for the WebSocket gateway and rep web app._

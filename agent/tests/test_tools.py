@@ -98,6 +98,17 @@ def test_full_flow_writes_and_metrics(ctx):
     assert upd[0]["status"] == "approved" and upd[0]["target_status"] == "placed"
 
 
+def test_set_payment_due_ignores_invented_order_id(ctx):
+    order = run(tools.create_order("R001", [{"sku": "P-OATS-500", "cartons": 2}], 0, False, ctx))
+    r = run(tools.set_payment_due("R001", "2026-12-15", "O-OATS-999", ctx))
+    assert r["status"] == "set" and r["order_id"] == order["order_id"]
+    entry = get_store().get("ledger_entries", r["entry_id"])
+    assert entry["order_id"] == order["order_id"]
+    # no order in this conversation for R002 -> due date without an order
+    r2 = run(tools.set_payment_due("R002", "2026-12-20", "SO-9999", ctx))
+    assert r2["status"] == "set" and r2["order_id"] is None
+
+
 def test_create_order_accepts_plain_dicts(ctx):
     r = run(tools.create_order("R001", [{"sku": "P-OATS-500", "cartons": 2}], 0, False, ctx))
     assert r["status"] == "placed"

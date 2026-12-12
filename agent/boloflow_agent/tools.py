@@ -28,6 +28,7 @@ SESSION_ID = "session_id"
 SESSION_START = "session_start"
 ACTIONS = "actions_count"
 TASK_OPEN = "task_open"
+ORDERS = "orders_by_retailer"  # retailer_id -> order_id created in this conversation
 
 LANGUAGES = ("en", "hi", "te", "hi-en", "te-en")
 
@@ -35,7 +36,8 @@ LANGUAGES = ("en", "hi", "te", "hi-en", "te-en")
 class OrderLine(BaseModel):
     """One order line."""
     sku: str = Field(description="Exact SKU from search_product, e.g. P-OATS-1KG")
-    cartons: int = Field(description="Number of cartons requested (whole number, at least 1)")
+    cartons: int = Field(description="TOTAL cartons the user asked for (at least 1), even if less "
+                                     "is in stock; never reduce it to the stock amount")
 
 
 def _backend_url() -> str:
@@ -196,9 +198,12 @@ async def create_order(retailer_id: str, lines: list[OrderLine], discount_pct: f
        - "error": tell the user `reason`.
     """
     line_dicts = [l.model_dump() if isinstance(l, BaseModel) else dict(l) for l in lines]
-    return await _write(tool_context, "/orders", {
+    result = await _write(tool_context, "/orders", {
         "retailer_id": retailer_id, "lines": line_dicts,
         "discount_pct": discount_pct, "allow_backorder": allow_backorder})
+    if result.get("order_id"):
+        tool_context.state[ORDERS] = {**tool_context.state.get(ORDERS, {}), retailer_id: result["order_id"]}
+    return result
 
 
 async def set_payment_due(retailer_id: str, due_date: str, order_id: str,
@@ -208,15 +213,24 @@ async def set_payment_due(retailer_id: str, due_date: str, order_id: str,
     Args:
       retailer_id: Exact id from search_retailer.
       due_date: Date as YYYY-MM-DD (convert phrases like "15 tareekh" yourself).
-      order_id: The order this payment is for, from create_order; empty string if none.
+      order_id: The order_id create_order returned, or empty string. If it is empty or not an
+        order from this conversation, the order created for this shop in this conversation is
+        used automatically.
 
     Returns:
-      {"entry_id", "status": "set"} or {"status": "error", "reason"}.
+      {"entry_id", "status": "set", "order_id"} or {"status": "error", "reason"}.
     """
+    # Live models sometimes invent ids: only accept an order created in this conversation.
+    session_orders = tool_context.state.get(ORDERS, {})
+    if order_id not in session_orders.values():
+        order_id = session_orders.get(retailer_id, "")
     body = {"retailer_id": retailer_id, "due_date": due_date}
     if order_id:
         body["order_id"] = order_id
-    return await _write(tool_context, "/ledger/due-dates", body)
+    result = await _write(tool_context, "/ledger/due-dates", body)
+    if result.get("status") != "error":
+        result["order_id"] = order_id or None
+    return result
 
 
 async def schedule_visit(retailer_id: str, date: str, tool_context: ToolContext) -> dict:
