@@ -26,6 +26,7 @@ SEED_COLLECTIONS = {
 
 ID_PREFIXES = {
     "orders": "SO",
+    "new_products": "P-NEW",
     "visits": "V",
     "approvals": "AP",
     "ledger_entries": "LE",

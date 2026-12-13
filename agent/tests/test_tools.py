@@ -145,3 +145,25 @@ def test_not_found_offers_no_lookalike_spellings(ctx):
     assert run(tools.search_product("Maggi", ctx))["closest"] == []  # not "Maida"
     venkat = run(tools.search_retailer("Venkat Stores", ctx))
     assert venkat["match"] == "not_found" and venkat["closest"][0]["name"] == "Venkateswara Traders"
+
+
+def test_add_product_tool_then_order(ctx):
+    assert run(tools.search_product("paneer", ctx))["match"] == "not_found"
+    added = run(tools.add_product("Paneer", "200g", "dairy", "", ctx))
+    assert added["status"] == "created" and ctx.state["actions_count"] == 1
+    found = run(tools.search_product("paneer", ctx))
+    assert found["match"] == "found" and found["results"][0]["sku"] == added["sku"]
+    order = run(tools.create_order("R001", [tools.OrderLine(sku=added["sku"], cartons=5)], 0, False, ctx))
+    assert order["status"] == "placed"
+
+
+def test_add_product_tool_out_of_domain(ctx):
+    r = run(tools.add_product("Denim Jeans", "1 piece", "staples", "", ctx))
+    assert r["status"] == "out_of_domain" and ctx.state.get("actions_count", 0) == 0
+
+
+def test_payment_status_tool_returns_due_date(ctx):
+    order = run(tools.create_order("R001", [tools.OrderLine(sku="P-OATS-500", cartons=10)], 0, False, ctx))
+    run(tools.set_payment_due("R001", "2026-12-20", order["order_id"], ctx))
+    pay = run(tools.get_payment_status("R001", ctx))
+    assert pay["amount"] == 18000 and pay["due_date"] == "2026-12-20" and pay["order_id"] == order["order_id"]

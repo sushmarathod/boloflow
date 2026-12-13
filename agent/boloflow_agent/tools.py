@@ -89,7 +89,7 @@ async def _read(tool_context: ToolContext, path: str, params: dict | None = None
 async def _write(tool_context: ToolContext, path: str, body: dict) -> dict:
     await _start_task_if_needed(tool_context)
     result = await _call("POST", path, json={**_ids(tool_context), **body})
-    if result.get("status") not in ("error", "needs_choice"):  # needs_choice creates nothing
+    if result.get("status") not in ("error", "needs_choice", "out_of_domain"):  # these create nothing
         tool_context.state[ACTIONS] = tool_context.state.get(ACTIONS, 0) + 1
     return result
 
@@ -182,6 +182,21 @@ async def get_retailer_dues(retailer_id: str, tool_context: ToolContext) -> dict
     return await _read(tool_context, f"/ledger/{retailer_id}")
 
 
+async def get_payment_status(retailer_id: str, tool_context: ToolContext) -> dict:
+    """What a shop has to pay and by when. Call it for EVERY payment question (amount, due date,
+    "kab tak", "kitna"), even if you set the date a moment ago.
+
+    Args:
+      retailer_id: Exact id from search_retailer, e.g. "R001".
+
+    Returns:
+      {"retailer_name", "order_id", "order_status", "amount", "due_date", "outstanding"}.
+      amount = latest order's total in INR (null if no order); due_date = YYYY-MM-DD or null if
+      no due date is set; outstanding = older dues from the ledger.
+    """
+    return await _read(tool_context, f"/payments/{retailer_id}")
+
+
 async def check_approval_updates(tool_context: ToolContext) -> dict:
     """Check this user's approvals: decisions made since the conversation started, and
     requests still waiting for the manager. Use whenever the user asks about an approval or
@@ -227,6 +242,27 @@ async def add_retailer(name: str, area: str, tool_context: ToolContext) -> dict:
       retailer_id for the visit and order.
     """
     return await _write(tool_context, "/retailers", {"name": name, "area": area})
+
+
+async def add_product(name: str, pack_size: str, category: str, local_name: str,
+                      tool_context: ToolContext) -> dict:
+    """Add a new FMCG product to the catalogue. Call ONLY after search_product said not_found
+    and the user said yes to adding it.
+
+    Args:
+      name: Product name in English, e.g. "Curd" (for "dahi"), "Ghee", "Paneer", "Bread".
+      pack_size: e.g. "500g", "1kg", "200ml", "1L", "400g". Ask the user if they didn't say it.
+      category: One of: staples, dairy, bakery, snacks, beverages, packaged food,
+        personal care, home care.
+      local_name: The word the user said if it differs from name (e.g. "dahi"), else "".
+
+    Returns:
+      {"status": "created", "sku", "name", "pack_size", "price", "available_cartons"} - use
+      this sku for the order - or {"status": "out_of_domain"} for non-FMCG items: nothing was
+      added and this is not an error.
+    """
+    return await _write(tool_context, "/products", {"name": name, "pack_size": pack_size,
+                                                     "category": category, "local_name": local_name})
 
 
 async def log_visit(retailer_id: str, notes: str, tool_context: ToolContext) -> dict:
@@ -339,6 +375,7 @@ async def finish_task(language: str, success: bool, tool_context: ToolContext) -
 
 
 ALL_TOOLS = [
-    search_retailer, search_product, check_stock, get_retailer_dues, check_approval_updates,
-    add_retailer, log_visit, create_order, set_payment_due, schedule_visit, finish_task,
+    search_retailer, search_product, check_stock, get_retailer_dues, get_payment_status,
+    check_approval_updates, add_retailer, add_product, log_visit, create_order, set_payment_due,
+    schedule_visit, finish_task,
 ]

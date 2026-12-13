@@ -36,6 +36,35 @@ class RetailerOut(BaseModel):
     status: str
 
 
+class ProductIn(WriteRequest):
+    name: str = Field(min_length=2, max_length=80)
+    pack_size: str = Field(min_length=1, max_length=20, description='e.g. "500g", "1L", "200ml"')
+    category: str = Field(description="staples, dairy, bakery, snacks, beverages, packaged food, "
+                                      "personal care or home care")
+    local_name: str = Field("", max_length=60, description='Spoken/local name, e.g. "dahi"')
+
+
+class ProductAddOut(BaseModel):
+    status: Literal["created", "out_of_domain"]
+    sku: str | None = None
+    name: str | None = None
+    pack_size: str | None = None
+    category: str | None = None
+    price: float | None = Field(None, description="Simulated price per carton, INR")
+    available_cartons: int | None = None
+    reason: str | None = None
+
+
+class PaymentStatus(BaseModel):
+    retailer_id: str
+    retailer_name: str
+    order_id: str | None = Field(None, description="Latest order for this shop, if any")
+    order_status: str | None = None
+    amount: float | None = Field(None, description="Latest order's net total, INR")
+    due_date: date | None = Field(None, description="Latest payment due date set for this shop")
+    outstanding: float = Field(description="Ledger outstanding dues before new orders, INR")
+
+
 class ProductMatch(BaseModel):
     sku: str
     name: str

@@ -7,14 +7,32 @@ from rapidfuzz import fuzz, process, utils
 
 import clock
 from policy import check_order, fmt_inr, fmt_pct
-from schemas import (DueDateIn, DueDateOut, Inventory, Ledger, OrderIn, OrderOut, ProductMatch,
-                     RetailerIn, RetailerMatch, RetailerOut, ScheduleIn, ScheduleOut, VisitIn,
+from schemas import (DueDateIn, DueDateOut, Inventory, Ledger, OrderIn, OrderOut, PaymentStatus,
+                     ProductAddOut, ProductIn, ProductMatch, RetailerIn, RetailerMatch, RetailerOut, ScheduleIn, ScheduleOut, VisitIn,
                      VisitOut)
 from store import Store, get_store
 
 router = APIRouter(tags=["field sales"])
 
+import re
+
 SEARCH_LIMIT = 5
+
+# Reps may add FMCG products only. Simulated price per carton (INR) by category.
+PRODUCT_CATEGORIES = {
+    "staples": 1500, "dairy": 1800, "bakery": 900, "snacks": 1200, "beverages": 2000,
+    "packaged food": 1500, "personal care": 1600, "home care": 1500,
+}
+NEW_PRODUCT_STOCK = 50
+# Whole words that mark a non-FMCG item even if the category looks allowed.
+NON_FMCG_WORDS = {
+    "jeans", "denim", "shirt", "shirts", "tshirt", "trouser", "trousers", "saree", "sarees", "sari",
+    "kurta", "kurti", "dress", "lehenga", "clothes", "clothing", "garment", "garments", "shoe",
+    "shoes", "sandal", "sandals", "chappal", "chappals", "slipper", "slippers", "footwear", "phone",
+    "phones", "mobile", "smartphone", "laptop", "tv", "television", "charger", "earphone",
+    "earphones", "headphone", "headphones", "electronics", "fridge", "refrigerator", "furniture",
+    "sofa", "chair", "almirah", "mattress", "jewellery", "jewelry", "watch", "bicycle",
+}
 SEARCH_SCORE_CUTOFF = 50
 
 
@@ -88,7 +106,62 @@ async def get_ledger(retailer_id: str):
     return require(get_store(), "ledger", retailer_id, "retailer")
 
 
+@router.get("/payments/{retailer_id}", response_model=PaymentStatus)
+async def payment_status(retailer_id: str):
+    """What the shop owes on its latest order and by when: the latest order's amount and status,
+    and the latest due date set with POST /ledger/due-dates (null if none was set)."""
+    store = get_store()
+    retailer = require(store, "retailers", retailer_id, "retailer")
+    ledger = store.get("ledger", retailer_id) or {}
+    orders = sorted(store.list("orders", retailer_id=retailer_id), key=lambda o: o["created_at"])
+    order = orders[-1] if orders else None
+    entries = sorted(store.list("ledger_entries", retailer_id=retailer_id), key=lambda e: e["created_at"])
+    if order and any(e.get("order_id") == order["order_id"] for e in entries):
+        entries = [e for e in entries if e.get("order_id") == order["order_id"]]
+    return {"retailer_id": retailer_id, "retailer_name": retailer["name"],
+            "order_id": order["order_id"] if order else None,
+            "order_status": order["status"] if order else None,
+            "amount": order["net_total"] if order else None,
+            "due_date": entries[-1]["due_date"] if entries else None,
+            "outstanding": ledger.get("outstanding", 0)}
+
+
 # ---------- writes ----------
+
+@router.post("/products", response_model=ProductAddOut, response_model_exclude_none=True)
+async def add_product(body: ProductIn):
+    """Add an FMCG product a rep was asked for (the agent calls this only after the rep confirms).
+
+    Non-FMCG items (clothes, shoes, electronics, furniture...) get `status: "out_of_domain"` and
+    nothing is created: the category must be one of PRODUCT_CATEGORIES and no word of the name
+    may be in NON_FMCG_WORDS. New products get a simulated price for their category, 50 cartons
+    of stock and added_by_rep=true; search_product finds them at once (local_name is an alias).
+    409 if the same name and pack size already exist."""
+    store = get_store()
+    name = " ".join(body.name.split()).title()
+    pack = "".join(body.pack_size.split())
+    category = " ".join(body.category.lower().replace("_", " ").replace("-", " ").split())
+    words = set(re.findall(r"[a-z]+", f"{body.name} {body.local_name} {body.category}".lower()))
+    if category not in PRODUCT_CATEGORIES or words & NON_FMCG_WORDS:
+        return {"status": "out_of_domain", "name": name,
+                "reason": "BoloFlow handles FMCG products only (groceries, dairy, bakery, snacks, "
+                          "beverages, packaged food, personal care, home care)."}
+    for p in store.list("products"):
+        if (utils.default_process(p["name"]) == utils.default_process(name)
+                and p["pack_size"].lower() == pack.lower()):
+            raise HTTPException(409, f"{p['name']} {p['pack_size']} already exists as {p['sku']}")
+    sku = store.new_id("new_products")
+    price = PRODUCT_CATEGORIES[category]
+    local = " ".join(body.local_name.split())
+    store.put("products", sku, {
+        "sku": sku, "name": name, "pack_size": pack, "price_per_carton": price,
+        "aliases": [local] if local else [], "category": category, "added_by_rep": True,
+        "added_by": body.actor_id, "session_id": body.session_id, "created_at": clock.now_iso(),
+    })
+    store.put("inventory", sku, {"sku": sku, "available_cartons": NEW_PRODUCT_STOCK})
+    return {"status": "created", "sku": sku, "name": name, "pack_size": pack, "category": category,
+            "price": price, "available_cartons": NEW_PRODUCT_STOCK}
+
 
 @router.post("/retailers", response_model=RetailerOut, status_code=201)
 async def add_retailer(body: RetailerIn):

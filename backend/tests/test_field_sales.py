@@ -1,3 +1,4 @@
+import pytest
 from conftest import order_body
 
 
@@ -141,3 +142,45 @@ def test_add_retailer_creates_shop_and_ledger(client):
     assert client.post("/retailers", json=body).status_code == 409  # same name and area
     audit = client.get("/audit", params={"session_id": "s-new"}).json()
     assert [(e["endpoint"], e["response_status"]) for e in audit] == [("/retailers", 201), ("/retailers", 409)]
+
+
+def test_add_fmcg_product_then_search_and_order(client):
+    body = {"name": "Curd", "pack_size": "400 g", "category": "Dairy", "local_name": "dahi",
+            "session_id": "s-prod", "actor_id": "rep_arjun"}
+    new = client.post("/products", json=body).json()
+    assert new == {"status": "created", "sku": "P-NEW-1001", "name": "Curd", "pack_size": "400g",
+                   "category": "dairy", "price": 1800, "available_cartons": 50}
+    for q in ["curd", "dahi"]:  # local name is searchable at once
+        hit = client.get("/products/search", params={"q": q}).json()[0]
+        assert hit["sku"] == "P-NEW-1001" and hit["score"] >= 85, q
+    assert client.get("/inventory/P-NEW-1001").json()["available_cartons"] == 50
+    order = client.post("/orders", json={"retailer_id": "R001", "lines": [{"sku": "P-NEW-1001", "cartons": 10}],
+                                         "discount_pct": 0, "session_id": "s-prod", "actor_id": "rep_arjun"}).json()
+    assert order["status"] == "placed" and order["lines"][0]["confirmed"] == 10
+    assert client.post("/products", json=body).status_code == 409
+    audit = client.get("/audit", params={"session_id": "s-prod"}).json()
+    assert ("/products", 200) in [(e["endpoint"], e["response_status"]) for e in audit]
+
+
+@pytest.mark.parametrize("name,category", [("Denim Jeans", "staples"), ("denim jeans", "clothing"),
+                                           ("Cotton Saree", "personal care"), ("Smartphone", "electronics"),
+                                           ("Running Shoes", "footwear")])
+def test_add_non_fmcg_product_is_out_of_domain(client, name, category):
+    r = client.post("/products", json={"name": name, "pack_size": "1", "category": category,
+                                       "session_id": "s-ood", "actor_id": "rep_arjun"})
+    assert r.status_code == 200 and r.json()["status"] == "out_of_domain"
+    assert client.get("/products/search", params={"q": name}).json() == [] or \
+        client.get("/products/search", params={"q": name}).json()[0]["score"] < 85
+
+
+def test_payment_status_returns_amount_and_due_date(client):
+    assert client.get("/payments/R001").json() == {
+        "retailer_id": "R001", "retailer_name": "Sharma Traders", "order_id": None, "order_status": None,
+        "amount": None, "due_date": None, "outstanding": 18500}
+    order = client.post("/orders", json={"retailer_id": "R001", "lines": [{"sku": "P-OATS-500", "cartons": 10}],
+                                         "discount_pct": 0, "session_id": "s-pay", "actor_id": "rep_arjun"}).json()
+    client.post("/ledger/due-dates", json={"retailer_id": "R001", "order_id": order["order_id"],
+                                           "due_date": "2026-12-20", "session_id": "s-pay", "actor_id": "rep_arjun"})
+    pay = client.get("/payments/R001").json()
+    assert pay["order_id"] == order["order_id"] and pay["order_status"] == "placed"
+    assert pay["amount"] == 18000 and pay["due_date"] == "2026-12-20"

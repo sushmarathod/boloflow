@@ -140,8 +140,10 @@ Base URL: `BACKEND_URL` (local: `http://localhost:8080`). All bodies are JSON. E
 | GET | `/retailers/search?q=sharma` | Fuzzy match a spoken retailer name (token-set score; below 85 = not really in the list) | `[{retailer_id, name, area, score}]` |
 | GET | `/products/search?q=masala oats` | Fuzzy match a product name or alias ("haldi", "cheeni"); returns all pack sizes | `[{sku, name, pack_size, price, score}]` |
 | POST | `/retailers` | Add a new shop (`name`, `area`) after the rep confirms; starts with no dues and `policies.new_retailer_credit_limit`. 409 if the same name and area exist | `{retailer_id, name, area, credit_limit, status: "created"}` |
+| POST | `/products` | Add an FMCG product (`name`, `pack_size`, `category`, `local_name?`) after the rep confirms. Categories: staples, dairy, bakery, snacks, beverages, packaged food, personal care, home care. Simulated price per category, 50 cartons stock, `added_by_rep=true`. Non-FMCG (category or keyword blocklist) creates nothing. 409 if same name and pack exist | `{status: "created", sku, name, pack_size, category, price, available_cartons}` or `{status: "out_of_domain", reason}` |
 | GET | `/inventory/{sku}` | Stock available | `{sku, available_cartons}` |
 | GET | `/ledger/{retailer_id}` | Outstanding dues, credit limit | `{retailer_id, outstanding, credit_limit, overdue}` |
+| GET | `/payments/{retailer_id}` | Payment status: latest order's amount and the latest due date set | `{retailer_id, retailer_name, order_id, order_status, amount, due_date, outstanding}` (`due_date` null if not set) |
 | POST | `/visits` | Log a store visit | `{visit_id, status}` |
 | POST | `/orders` | Create an order (`lines:[{sku, cartons}]`, `discount_pct`, `allow_backorder`) | `{order_id?, status: "placed" \| "pending_approval" \| "needs_choice", lines:[{sku, requested, confirmed, backordered}], approval_id?, reason?}`. `needs_choice` = stock shortage and `allow_backorder` was false; no order is created |
 | POST | `/ledger/due-dates` | Set a payment due date | `{entry_id, status}` |
