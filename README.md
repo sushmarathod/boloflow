@@ -48,6 +48,46 @@ boloflow/
 - [Idea submission (PDF)](docs/submission/BoloFlow_Idea_Submission.pdf) · [slides](docs/submission/BoloFlow_Idea_Submission.pptx) · [hackathon overview](docs/submission/Build_with_Gemini_Hackathon.pptx)
 - [Contributing guide](CONTRIBUTING.md)
 
+## Live demo
+
+Deployed on Google Cloud Run (project `boloflow-hackathon`, region `asia-south1`).
+
+| What | URL |
+|---|---|
+| Rep voice agent (ADK web UI, Gemini Live `gemini-3.8-live`) | https://boloflow-voice-572919571199.asia-south1.run.app |
+| Backend API docs | https://boloflow-backend-572919571199.asia-south1.run.app/docs |
+| Manager approvals page | https://boloflow-backend-572919571199.asia-south1.run.app/manager |
+| Metrics dashboard | https://boloflow-backend-572919571199.asia-south1.run.app/dashboard |
+
+**Try it by voice (phone or laptop, Chrome):** open the voice URL, choose **boloflow_agent** in the agent dropdown (top left), tap the **phone icon ("Call")** next to the message box, allow the microphone, and say: *"Sharma Traders visit ho gaya. 20 cartons Masala Oats, 5% discount chahiye. Payment 15 tareekh tak. Next visit Monday ko rakh do."* Approve the discount on the manager page, then ask the agent *"approval ka kya hua?"*. Tap the hang-up icon to end the call.
+
+**Reset the demo data** before a demo (the admin key is the `ADMIN_KEY` in your `.env`, also stored in Secret Manager as `boloflow-admin-key`):
+
+```bash
+curl -X POST https://boloflow-backend-572919571199.asia-south1.run.app/admin/reset \
+  -H "X-Admin-Key: $(grep '^ADMIN_KEY=' .env | cut -d= -f2-)"
+```
+
+**Redeploy** after code changes: `./deploy/deploy_backend.sh`, then `./deploy/deploy_voice.sh` (the voice agent reads the backend URL from the deployed backend).
+
+### Cost control
+
+Both services keep one instance always running (`min-instances=1`) so the demo has no cold starts. After the demo, scale them to 0 so they cost nothing while idle:
+
+```bash
+gcloud run services update boloflow-backend --project boloflow-hackathon --region asia-south1 --min-instances 0
+gcloud run services update boloflow-voice   --project boloflow-hackathon --region asia-south1 --min-instances 0
+```
+
+Back to always-on before the next demo:
+
+```bash
+gcloud run services update boloflow-backend --project boloflow-hackathon --region asia-south1 --min-instances 1
+gcloud run services update boloflow-voice   --project boloflow-hackathon --region asia-south1 --min-instances 1
+```
+
+With 0 instances the first request after an idle period takes a few seconds (cold start), and the backend's in-memory demo data starts fresh from the seed. `max-instances` stays 1 in both cases: the in-memory store and ADK sessions must live on a single instance. Both URLs are public; anyone with the voice URL can use the agent on this project's Gemini quota.
+
 ## How to run locally
 
 First, copy `.env.example` to `.env` and fill in your own values. Never commit `.env`.

@@ -1,0 +1,15 @@
+# Files never sent to Cloud Build (gcloud builds submit / run deploy --source).
+.gcloudignore
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+*-key.json
+service-account*.json
+.venv/
+venv/
+**/__pycache__/
+**/.pytest_cache/
+**/.adk/
+docs/

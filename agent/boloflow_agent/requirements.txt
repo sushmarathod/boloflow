@@ -1,0 +1,3 @@
+# Installed by `adk deploy cloud_run` (google-adk itself comes from --adk_version).
+httpx==0.29.0
+python-dotenv==1.2.4
