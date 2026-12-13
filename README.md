@@ -40,6 +40,7 @@ boloflow/
 
 ## Docs
 
+- [Prototype Deck (PDF)](docs/BoloFlow_Prototype_Deck.pdf): **prototype submission deck: what works, architecture, results, how to test**
 - [Implementation Plan](docs/BoloFlow_Implementation_Plan.md): goals, architecture, and the **shared API contract (section 6)**
 - [MVP Build](docs/BoloFlow_MVP_Build.md): **current scope and step-by-step plan for the 13 Dec submission**
 - [Tasks: Pavan](docs/Tasks_Pavan.md) (detailed spec: voice agent, gateway)
