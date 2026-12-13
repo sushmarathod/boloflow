@@ -107,3 +107,37 @@ def test_visit_due_date_and_schedule(client):
 
     bad = client.post("/ledger/due-dates", json={"retailer_id": "R001", "due_date": "15th"})
     assert bad.status_code == 422
+
+
+def test_search_scores_unknown_names_low(client):
+    def top(path, q):
+        hits = client.get(path, params={"q": q}).json()
+        return hits[0]["score"] if hits else 0
+    for q in ["Gupta Stores", "Anand Kirana", "Venkat Stores", "Raju Kirana"]:
+        assert top("/retailers/search", q) < 85, q
+    for q in ["Maggi", "shampoo", "ghee", "paneer", "coffee"]:
+        assert top("/products/search", q) < 85, q
+    assert client.get("/retailers/search", params={"q": "laxmi kirana"}).json()[0]["name"] == "Lakshmi Kirana"
+
+
+def test_product_search_matches_aliases(client):
+    for q, name in [("haldi", "Turmeric Powder"), ("cheeni", "Sugar"), ("suji", "Sooji Rava"),
+                    ("arhar dal", "Toor Dal"), ("chai patti", "Premium Tea Leaves"),
+                    ("idli rava", "Idli Rava")]:
+        hits = client.get("/products/search", params={"q": q}).json()
+        assert hits[0]["name"] == name and hits[0]["score"] >= 85, q
+
+
+def test_add_retailer_creates_shop_and_ledger(client):
+    body = {"name": "anand  kirana", "area": "kukatpally", "session_id": "s-new", "actor_id": "rep_arjun"}
+    r = client.post("/retailers", json=body)
+    assert r.status_code == 201
+    new = r.json()
+    assert new == {"retailer_id": "R046", "name": "Anand Kirana", "area": "Kukatpally",
+                   "credit_limit": 50000, "status": "created"}
+    assert client.get("/ledger/R046").json() == {"retailer_id": "R046", "outstanding": 0,
+                                                 "credit_limit": 50000, "overdue": False}
+    assert client.get("/retailers/search", params={"q": "Anand Kirana"}).json()[0]["retailer_id"] == "R046"
+    assert client.post("/retailers", json=body).status_code == 409  # same name and area
+    audit = client.get("/audit", params={"session_id": "s-new"}).json()
+    assert [(e["endpoint"], e["response_status"]) for e in audit] == [("/retailers", 201), ("/retailers", 409)]

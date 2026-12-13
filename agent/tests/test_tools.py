@@ -117,3 +117,31 @@ def test_set_payment_due_ignores_invented_order_id(ctx):
 def test_create_order_accepts_plain_dicts(ctx):
     r = run(tools.create_order("R001", [{"sku": "P-OATS-500", "cartons": 2}], 0, False, ctx))
     assert r["status"] == "placed"
+
+
+def test_search_classifies_matches(ctx):
+    assert run(tools.search_retailer("sharma tredars", ctx))["match"] == "found"
+    amb = run(tools.search_retailer("Sharma", ctx))
+    assert amb["match"] == "ambiguous" and {h["retailer_id"] for h in amb["results"]} == {"R001", "R002"}
+    miss = run(tools.search_retailer("Gupta Stores", ctx))
+    assert miss["match"] == "not_found" and miss["results"] == []
+    assert [h["name"] for h in miss["closest"]][0] == "Gupta Kirana Store" and len(miss["closest"]) <= 2
+
+    oats = run(tools.search_product("masala oats", ctx))
+    assert oats["match"] == "found" and {h["sku"] for h in oats["results"]} == {"P-OATS-500", "P-OATS-1KG"}
+    assert run(tools.search_product("dal", ctx))["match"] == "ambiguous"
+    for q in ["Maggi", "ghee", "shampoo"]:
+        assert run(tools.search_product(q, ctx))["match"] == "not_found", q
+
+
+def test_add_retailer_tool(ctx):
+    r = run(tools.add_retailer("Anand Kirana", "Kukatpally", ctx))
+    assert r["status"] == "created" and r["retailer_id"] == "R046"
+    assert ctx.state["actions_count"] == 1
+    assert run(tools.search_retailer("anand kirana", ctx))["results"][0]["retailer_id"] == "R046"
+
+
+def test_not_found_offers_no_lookalike_spellings(ctx):
+    assert run(tools.search_product("Maggi", ctx))["closest"] == []  # not "Maida"
+    venkat = run(tools.search_retailer("Venkat Stores", ctx))
+    assert venkat["match"] == "not_found" and venkat["closest"][0]["name"] == "Venkateswara Traders"

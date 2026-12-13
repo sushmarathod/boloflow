@@ -173,5 +173,145 @@
     "area": "Kukatpally",
     "owner": "Farhan Siddiqui",
     "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R026",
+    "name": "Sri Lakshmi Ganapathi Stores",
+    "area": "Banjara Hills",
+    "owner": "Narasimha Rao",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R027",
+    "name": "Charminar General Store",
+    "area": "Dilsukhnagar",
+    "owner": "Abdul Rahman",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R028",
+    "name": "Kaveri Kirana",
+    "area": "Ameerpet",
+    "owner": "Sravani Reddy",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R029",
+    "name": "Om Sai Super Market",
+    "area": "Himayatnagar",
+    "owner": "Prakash Jain",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R030",
+    "name": "Yadav Provision Store",
+    "area": "LB Nagar",
+    "owner": "Ramesh Yadav",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R031",
+    "name": "Golconda Traders",
+    "area": "Miyapur",
+    "owner": "Mohammed Ali",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R032",
+    "name": "Bhavani Kirana",
+    "area": "Banjara Hills",
+    "owner": "Bhavani Shankar",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R033",
+    "name": "Hanuman General Stores",
+    "area": "Madhapur",
+    "owner": "Satyanarayana",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R034",
+    "name": "Green Leaf Mart",
+    "area": "Dilsukhnagar",
+    "owner": "Neha Kapoor",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R035",
+    "name": "Tirumala Provisions",
+    "area": "Secunderabad",
+    "owner": "Venkata Ramana",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R036",
+    "name": "Kumar Kirana",
+    "area": "Gachibowli",
+    "owner": "Ashok Kumar",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R037",
+    "name": "Noor Daily Needs",
+    "area": "Begumpet",
+    "owner": "Ayesha Begum",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R038",
+    "name": "Vijaya Super Bazaar",
+    "area": "Miyapur",
+    "owner": "Vijaya Lakshmi",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R039",
+    "name": "Shree Ram Traders",
+    "area": "Kukatpally",
+    "owner": "Rajesh Agarwal",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R040",
+    "name": "Deccan Fresh Mart",
+    "area": "Banjara Hills",
+    "owner": "Syed Faizan",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R041",
+    "name": "Mahalakshmi Stores",
+    "area": "Kondapur",
+    "owner": "Kavitha Rao",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R042",
+    "name": "Sai Krishna Kirana",
+    "area": "Madhapur",
+    "owner": "Krishna Prasad",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R043",
+    "name": "Rahul General Store",
+    "area": "Banjara Hills",
+    "owner": "Rahul Sharma",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R044",
+    "name": "Banjara Super Store",
+    "area": "Himayatnagar",
+    "owner": "Imtiaz Khan",
+    "city": "Hyderabad"
+  },
+  {
+    "retailer_id": "R045",
+    "name": "Pooja Provisions",
+    "area": "Dilsukhnagar",
+    "owner": "Pooja Reddy",
+    "city": "Hyderabad"
   }
 ]

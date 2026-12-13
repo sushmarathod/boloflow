@@ -5,5 +5,6 @@
     "default": 2
   },
   "expense_auto_approve_inr": 5000,
-  "leave_auto_approve_days": 3
+  "leave_auto_approve_days": 3,
+  "new_retailer_credit_limit": 50000
 }

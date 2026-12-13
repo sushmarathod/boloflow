@@ -74,6 +74,61 @@ PRODUCTS = [
 DEMO_SHORTAGE_SKU = "P-OATS-1KG"
 DEMO_SHORTAGE_CARTONS = 14
 
+# ---- Added 13 Dec for open testing. Generated from a separate random sequence (SEED + 1) so
+# every value above, and the Sharma Traders demo, stays exactly the same. ----
+MORE_RETAILERS = [
+    ("R026", "Sri Lakshmi Ganapathi Stores", "Narasimha Rao"),
+    ("R027", "Charminar General Store", "Abdul Rahman"),
+    ("R028", "Kaveri Kirana", "Sravani Reddy"),
+    ("R029", "Om Sai Super Market", "Prakash Jain"),
+    ("R030", "Yadav Provision Store", "Ramesh Yadav"),
+    ("R031", "Golconda Traders", "Mohammed Ali"),
+    ("R032", "Bhavani Kirana", "Bhavani Shankar"),
+    ("R033", "Hanuman General Stores", "Satyanarayana"),
+    ("R034", "Green Leaf Mart", "Neha Kapoor"),
+    ("R035", "Tirumala Provisions", "Venkata Ramana"),
+    ("R036", "Kumar Kirana", "Ashok Kumar"),
+    ("R037", "Noor Daily Needs", "Ayesha Begum"),
+    ("R038", "Vijaya Super Bazaar", "Vijaya Lakshmi"),
+    ("R039", "Shree Ram Traders", "Rajesh Agarwal"),
+    ("R040", "Deccan Fresh Mart", "Syed Faizan"),
+    ("R041", "Mahalakshmi Stores", "Kavitha Rao"),
+    ("R042", "Sai Krishna Kirana", "Krishna Prasad"),
+    ("R043", "Rahul General Store", "Rahul Sharma"),
+    ("R044", "Banjara Super Store", "Imtiaz Khan"),
+    ("R045", "Pooja Provisions", "Pooja Reddy"),
+]
+
+# Common Indian grocery items. Generic names only, no brands. INR per carton.
+MORE_PRODUCTS = [
+    ("P-SOOJI-500", "Sooji Rava", "500g", 1250),
+    ("P-SOOJI-1KG", "Sooji Rava", "1kg", 2300),
+    ("P-IDLI-1KG", "Idli Rava", "1kg", 2200),
+    ("P-POHA-500", "Poha", "500g", 1100),
+    ("P-SUGAR-1KG", "Sugar", "1kg", 1150),
+    ("P-SUGAR-5KG", "Sugar", "5kg", 2250),
+    ("P-CHANA-1KG", "Chana Dal", "1kg", 2400),
+    ("P-MOONG-1KG", "Moong Dal", "1kg", 3000),
+    ("P-URAD-1KG", "Urad Dal", "1kg", 3300),
+    ("P-SONA-10KG", "Sona Masoori Rice", "10kg", 2600),
+    ("P-SONA-25KG", "Sona Masoori Rice", "25kg", 3200),
+    ("P-GNUT-1L", "Groundnut Oil", "1L", 2700),
+    ("P-TURM-100", "Turmeric Powder", "100g", 1400),
+    ("P-TURM-200", "Turmeric Powder", "200g", 2600),
+    ("P-CHILLI-100", "Red Chilli Powder", "100g", 1500),
+    ("P-CHILLI-200", "Red Chilli Powder", "200g", 2800),
+    ("P-JAGG-1KG", "Jaggery", "1kg", 1900),
+    ("P-BESAN-500", "Besan", "500g", 1200),
+    ("P-MAIDA-1KG", "Maida", "1kg", 1000),
+    ("P-COCO-500", "Coconut Oil", "500ml", 2900),
+    ("P-PASTE-100", "Herbal Toothpaste", "100g", 2000),
+]
+
+# A second deliberate shortage (the first is Masala Oats 1kg = 14).
+EXTRA_SHORTAGES = {"P-SONA-25KG": 8}
+
+NEW_RETAILER_CREDIT_LIMIT = 50000
+
 PEOPLE = [
     {"person_id": "rep_arjun", "name": "Arjun", "role": "field_sales_rep", "manager_id": "mgr_ravi"},
     {"person_id": "rep_priya", "name": "Priya", "role": "field_sales_rep", "manager_id": "mgr_ravi"},
@@ -86,6 +141,42 @@ POLICIES = {
     # Workplace pack (not in MVP yet; kept so the numbers live in data, not code).
     "expense_auto_approve_inr": 5000,
     "leave_auto_approve_days": 3,
+    # Credit limit for a shop a rep adds during a visit (POST /retailers).
+    "new_retailer_credit_limit": NEW_RETAILER_CREDIT_LIMIT,
+}
+
+
+# Spoken / regional names for each product (Hindi, Telugu, common short forms). Search matches
+# these too, so "haldi" finds Turmeric Powder. Aliases never add products; they only name
+# existing ones. Avoid a one-word alias that is also a word of another product's name.
+ALIASES = {
+    "Masala Oats": ["oats"],
+    "Whole Wheat Atta": ["atta", "wheat atta", "gehun atta", "wheat flour", "godhuma pindi"],
+    "Premium Tea Leaves": ["tea", "chai patti", "chai", "tea powder"],
+    "Toor Dal": ["arhar dal", "tuvar dal", "kandi pappu"],
+    "Basmati Rice": ["basmati"],
+    "Sunflower Oil": ["refined oil"],
+    "Instant Noodles": ["noodles"],
+    "Glucose Biscuits": ["biscuit", "biscuits"],
+    "Neem Bath Soap": ["soap", "sabun", "bath soap"],
+    "Detergent Powder": ["washing powder", "detergent", "surf"],
+    "Iodised Salt": ["salt", "namak", "uppu"],
+    "Sooji Rava": ["suji", "sooji", "semolina", "bombay rava", "upma rava"],
+    "Idli Rava": ["idly rava"],
+    "Poha": ["aval", "atukulu", "flattened rice"],
+    "Sugar": ["cheeni", "chini", "shakkar"],
+    "Chana Dal": ["senaga pappu"],
+    "Moong Dal": ["pesara pappu"],
+    "Urad Dal": ["minapa pappu", "urad"],
+    "Sona Masoori Rice": ["sona masuri", "sona masoori"],
+    "Groundnut Oil": ["moongphali tel", "palli nune", "peanut oil"],
+    "Turmeric Powder": ["haldi", "pasupu"],
+    "Red Chilli Powder": ["mirchi powder", "lal mirch", "karam", "chilli powder"],
+    "Jaggery": ["gud", "bellam"],
+    "Besan": ["gram flour", "senaga pindi"],
+    "Maida": ["all purpose flour", "refined flour"],
+    "Coconut Oil": ["nariyal tel", "kobbari nune"],
+    "Herbal Toothpaste": ["toothpaste", "manjan"],
 }
 
 
@@ -116,6 +207,21 @@ def build(rng: random.Random) -> dict[str, object]:
             overdue = rng.random() < 0.2
         ledger.append({"retailer_id": rid, "outstanding": outstanding,
                        "credit_limit": credit_limit, "overdue": overdue})
+
+    # ---- additions (separate random sequence; earlier values unchanged) ----
+    rng2 = random.Random(SEED + 1)
+    for rid, name, owner in MORE_RETAILERS:
+        retailers.append({"retailer_id": rid, "name": name, "area": rng2.choice(AREAS),
+                          "owner": owner, "city": "Hyderabad"})
+        credit_limit = rng2.choice([50000, 75000, 100000, 150000, 200000])
+        ledger.append({"retailer_id": rid, "outstanding": rng2.randrange(0, int(credit_limit * 0.6), 500),
+                       "credit_limit": credit_limit, "overdue": rng2.random() < 0.15})
+    for sku, name, pack, price in MORE_PRODUCTS:
+        products.append({"sku": sku, "name": name, "pack_size": pack, "price_per_carton": price})
+        inventory.append({"sku": sku, "available_cartons": EXTRA_SHORTAGES.get(sku, rng2.randint(60, 240))})
+
+    for p in products:
+        p["aliases"] = ALIASES.get(p["name"], [])
 
     return {
         "retailers": retailers,

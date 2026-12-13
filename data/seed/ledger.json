@@ -148,5 +148,125 @@
     "outstanding": 38500,
     "credit_limit": 100000,
     "overdue": false
+  },
+  {
+    "retailer_id": "R026",
+    "outstanding": 18000,
+    "credit_limit": 100000,
+    "overdue": true
+  },
+  {
+    "retailer_id": "R027",
+    "outstanding": 81500,
+    "credit_limit": 150000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R028",
+    "outstanding": 4000,
+    "credit_limit": 50000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R029",
+    "outstanding": 31500,
+    "credit_limit": 75000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R030",
+    "outstanding": 37000,
+    "credit_limit": 100000,
+    "overdue": true
+  },
+  {
+    "retailer_id": "R031",
+    "outstanding": 99500,
+    "credit_limit": 200000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R032",
+    "outstanding": 19500,
+    "credit_limit": 100000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R033",
+    "outstanding": 98000,
+    "credit_limit": 200000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R034",
+    "outstanding": 10500,
+    "credit_limit": 50000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R035",
+    "outstanding": 39500,
+    "credit_limit": 75000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R036",
+    "outstanding": 3000,
+    "credit_limit": 50000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R037",
+    "outstanding": 7000,
+    "credit_limit": 100000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R038",
+    "outstanding": 98500,
+    "credit_limit": 200000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R039",
+    "outstanding": 8500,
+    "credit_limit": 100000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R040",
+    "outstanding": 51500,
+    "credit_limit": 150000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R041",
+    "outstanding": 22500,
+    "credit_limit": 75000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R042",
+    "outstanding": 11500,
+    "credit_limit": 50000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R043",
+    "outstanding": 31000,
+    "credit_limit": 100000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R044",
+    "outstanding": 14000,
+    "credit_limit": 100000,
+    "overdue": false
+  },
+  {
+    "retailer_id": "R045",
+    "outstanding": 35000,
+    "credit_limit": 75000,
+    "overdue": false
   }
 ]

@@ -8,7 +8,8 @@ from rapidfuzz import fuzz, process, utils
 import clock
 from policy import check_order, fmt_inr, fmt_pct
 from schemas import (DueDateIn, DueDateOut, Inventory, Ledger, OrderIn, OrderOut, ProductMatch,
-                     RetailerMatch, ScheduleIn, ScheduleOut, VisitIn, VisitOut)
+                     RetailerIn, RetailerMatch, RetailerOut, ScheduleIn, ScheduleOut, VisitIn,
+                     VisitOut)
 from store import Store, get_store
 
 router = APIRouter(tags=["field sales"])
@@ -24,11 +25,23 @@ def require(store: Store, collection: str, id: str, label: str) -> dict:
     return doc
 
 
-def _fuzzy(query: str, choices: dict[str, str]) -> list[tuple[str, float]]:
-    """Return [(key, score)] best first. Lowercases and strips punctuation/spaces first."""
-    hits = process.extract(query, choices, scorer=fuzz.WRatio, processor=utils.default_process,
-                           limit=SEARCH_LIMIT, score_cutoff=SEARCH_SCORE_CUTOFF)
-    return [(key, round(score, 1)) for _, score, key in hits]
+def _fuzzy(query: str, choices: dict[str, list[str]]) -> list[tuple[str, float]]:
+    """Return [(key, score)] best first; choices map each key to its names (name + aliases).
+
+    Score = token_set_ratio (0-100) against the best of the key's names, after lowercasing and
+    stripping punctuation. Unlike WRatio it does not give an unrelated shop a high score just for
+    a shared word ("Gupta Stores" vs "Sharma General Stores"), so "no good match" is detectable.
+    Ties are broken by WRatio so the closer spelling comes first.
+    """
+    q = utils.default_process(query)
+    scored = []
+    for key, names in choices.items():
+        texts = [utils.default_process(n) for n in names]
+        primary = max(fuzz.token_set_ratio(q, t) for t in texts)
+        if primary >= SEARCH_SCORE_CUTOFF:
+            scored.append((primary, max(fuzz.WRatio(q, t) for t in texts), key))
+    scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
+    return [(key, round(primary, 1)) for primary, _, key in scored[:SEARCH_LIMIT]]
 
 
 def product_label(product: dict) -> str:
@@ -42,18 +55,20 @@ async def search_retailers(q: str = Query(min_length=1, description="Spoken reta
     """Fuzzy match a spoken retailer name. Top 5, score 0-100."""
     store = get_store()
     retailers = {r["retailer_id"]: r for r in store.list("retailers")}
-    hits = _fuzzy(q, {rid: r["name"] for rid, r in retailers.items()})
+    hits = _fuzzy(q, {rid: [r["name"]] for rid, r in retailers.items()})
     return [{"retailer_id": rid, "name": retailers[rid]["name"], "area": retailers[rid]["area"],
              "score": score} for rid, score in hits]
 
 
 @router.get("/products/search", response_model=list[ProductMatch])
 async def search_products(q: str = Query(min_length=1, description="Spoken product name")):
-    """Fuzzy match a product name; returns every pack size of each matching product,
-    so the agent can ask "500g ya 1kg?"."""
+    """Fuzzy match a product name or alias ("haldi", "cheeni"); returns every pack size of each
+    matching product, so the agent can ask "500g ya 1kg?"."""
     store = get_store()
     products = store.list("products")
-    names = {p["name"]: p["name"] for p in products}
+    names: dict[str, list[str]] = {}
+    for p in products:
+        names.setdefault(p["name"], [p["name"], *p.get("aliases", [])])
     results = []
     for name, score in _fuzzy(q, names):
         for p in products:
@@ -74,6 +89,31 @@ async def get_ledger(retailer_id: str):
 
 
 # ---------- writes ----------
+
+@router.post("/retailers", response_model=RetailerOut, status_code=201)
+async def add_retailer(body: RetailerIn):
+    """Add a shop the rep met that is not in the list yet (the agent calls this only after the rep
+    confirms). New shops start with no dues and the policy's new-retailer credit limit.
+    409 if a shop with the same name already exists in that area."""
+    store = get_store()
+    name, area = " ".join(body.name.split()).title(), " ".join(body.area.split()).title()
+    retailers = store.list("retailers")
+    for r in retailers:
+        if (utils.default_process(r["name"]) == utils.default_process(name)
+                and utils.default_process(r["area"]) == utils.default_process(area)):
+            raise HTTPException(409, f"{r['name']} ({r['area']}) already exists as {r['retailer_id']}")
+    n = max((int(r["retailer_id"][1:]) for r in retailers if r["retailer_id"][1:].isdigit()), default=0)
+    retailer_id = f"R{n + 1:03d}"
+    credit_limit = store.policies.get("new_retailer_credit_limit", 50000)
+    store.put("retailers", retailer_id, {
+        "retailer_id": retailer_id, "name": name, "area": area, "owner": "", "city": "Hyderabad",
+        "added_by": body.actor_id, "session_id": body.session_id, "created_at": clock.now_iso(),
+    })
+    store.put("ledger", retailer_id, {"retailer_id": retailer_id, "outstanding": 0,
+                                      "credit_limit": credit_limit, "overdue": False})
+    return {"retailer_id": retailer_id, "name": name, "area": area, "credit_limit": credit_limit,
+            "status": "created"}
+
 
 @router.post("/visits", response_model=VisitOut)
 async def log_visit(body: VisitIn):

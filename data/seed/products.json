@@ -3,90 +3,379 @@
     "sku": "P-OATS-500",
     "name": "Masala Oats",
     "pack_size": "500g",
-    "price_per_carton": 1800
+    "price_per_carton": 1800,
+    "aliases": [
+      "oats"
+    ]
   },
   {
     "sku": "P-OATS-1KG",
     "name": "Masala Oats",
     "pack_size": "1kg",
-    "price_per_carton": 3200
+    "price_per_carton": 3200,
+    "aliases": [
+      "oats"
+    ]
   },
   {
     "sku": "P-ATTA-5KG",
     "name": "Whole Wheat Atta",
     "pack_size": "5kg",
-    "price_per_carton": 1450
+    "price_per_carton": 1450,
+    "aliases": [
+      "atta",
+      "wheat atta",
+      "gehun atta",
+      "wheat flour",
+      "godhuma pindi"
+    ]
   },
   {
     "sku": "P-ATTA-10KG",
     "name": "Whole Wheat Atta",
     "pack_size": "10kg",
-    "price_per_carton": 2700
+    "price_per_carton": 2700,
+    "aliases": [
+      "atta",
+      "wheat atta",
+      "gehun atta",
+      "wheat flour",
+      "godhuma pindi"
+    ]
   },
   {
     "sku": "P-TEA-250",
     "name": "Premium Tea Leaves",
     "pack_size": "250g",
-    "price_per_carton": 2400
+    "price_per_carton": 2400,
+    "aliases": [
+      "tea",
+      "chai patti",
+      "chai",
+      "tea powder"
+    ]
   },
   {
     "sku": "P-TEA-500",
     "name": "Premium Tea Leaves",
     "pack_size": "500g",
-    "price_per_carton": 4500
+    "price_per_carton": 4500,
+    "aliases": [
+      "tea",
+      "chai patti",
+      "chai",
+      "tea powder"
+    ]
   },
   {
     "sku": "P-DAL-1KG",
     "name": "Toor Dal",
     "pack_size": "1kg",
-    "price_per_carton": 3600
+    "price_per_carton": 3600,
+    "aliases": [
+      "arhar dal",
+      "tuvar dal",
+      "kandi pappu"
+    ]
   },
   {
     "sku": "P-RICE-5KG",
     "name": "Basmati Rice",
     "pack_size": "5kg",
-    "price_per_carton": 3900
+    "price_per_carton": 3900,
+    "aliases": [
+      "basmati"
+    ]
   },
   {
     "sku": "P-OIL-1L",
     "name": "Sunflower Oil",
     "pack_size": "1L",
-    "price_per_carton": 2100
+    "price_per_carton": 2100,
+    "aliases": [
+      "refined oil"
+    ]
   },
   {
     "sku": "P-OIL-5L",
     "name": "Sunflower Oil",
     "pack_size": "5L",
-    "price_per_carton": 2500
+    "price_per_carton": 2500,
+    "aliases": [
+      "refined oil"
+    ]
   },
   {
     "sku": "P-NOOD-70",
     "name": "Instant Noodles",
     "pack_size": "70g",
-    "price_per_carton": 1150
+    "price_per_carton": 1150,
+    "aliases": [
+      "noodles"
+    ]
   },
   {
     "sku": "P-BISC-200",
     "name": "Glucose Biscuits",
     "pack_size": "200g",
-    "price_per_carton": 950
+    "price_per_carton": 950,
+    "aliases": [
+      "biscuit",
+      "biscuits"
+    ]
   },
   {
     "sku": "P-SOAP-100",
     "name": "Neem Bath Soap",
     "pack_size": "100g",
-    "price_per_carton": 1300
+    "price_per_carton": 1300,
+    "aliases": [
+      "soap",
+      "sabun",
+      "bath soap"
+    ]
   },
   {
     "sku": "P-DET-1KG",
     "name": "Detergent Powder",
     "pack_size": "1kg",
-    "price_per_carton": 1750
+    "price_per_carton": 1750,
+    "aliases": [
+      "washing powder",
+      "detergent",
+      "surf"
+    ]
   },
   {
     "sku": "P-SALT-1KG",
     "name": "Iodised Salt",
     "pack_size": "1kg",
-    "price_per_carton": 600
+    "price_per_carton": 600,
+    "aliases": [
+      "salt",
+      "namak",
+      "uppu"
+    ]
+  },
+  {
+    "sku": "P-SOOJI-500",
+    "name": "Sooji Rava",
+    "pack_size": "500g",
+    "price_per_carton": 1250,
+    "aliases": [
+      "suji",
+      "sooji",
+      "semolina",
+      "bombay rava",
+      "upma rava"
+    ]
+  },
+  {
+    "sku": "P-SOOJI-1KG",
+    "name": "Sooji Rava",
+    "pack_size": "1kg",
+    "price_per_carton": 2300,
+    "aliases": [
+      "suji",
+      "sooji",
+      "semolina",
+      "bombay rava",
+      "upma rava"
+    ]
+  },
+  {
+    "sku": "P-IDLI-1KG",
+    "name": "Idli Rava",
+    "pack_size": "1kg",
+    "price_per_carton": 2200,
+    "aliases": [
+      "idly rava"
+    ]
+  },
+  {
+    "sku": "P-POHA-500",
+    "name": "Poha",
+    "pack_size": "500g",
+    "price_per_carton": 1100,
+    "aliases": [
+      "aval",
+      "atukulu",
+      "flattened rice"
+    ]
+  },
+  {
+    "sku": "P-SUGAR-1KG",
+    "name": "Sugar",
+    "pack_size": "1kg",
+    "price_per_carton": 1150,
+    "aliases": [
+      "cheeni",
+      "chini",
+      "shakkar"
+    ]
+  },
+  {
+    "sku": "P-SUGAR-5KG",
+    "name": "Sugar",
+    "pack_size": "5kg",
+    "price_per_carton": 2250,
+    "aliases": [
+      "cheeni",
+      "chini",
+      "shakkar"
+    ]
+  },
+  {
+    "sku": "P-CHANA-1KG",
+    "name": "Chana Dal",
+    "pack_size": "1kg",
+    "price_per_carton": 2400,
+    "aliases": [
+      "senaga pappu"
+    ]
+  },
+  {
+    "sku": "P-MOONG-1KG",
+    "name": "Moong Dal",
+    "pack_size": "1kg",
+    "price_per_carton": 3000,
+    "aliases": [
+      "pesara pappu"
+    ]
+  },
+  {
+    "sku": "P-URAD-1KG",
+    "name": "Urad Dal",
+    "pack_size": "1kg",
+    "price_per_carton": 3300,
+    "aliases": [
+      "minapa pappu",
+      "urad"
+    ]
+  },
+  {
+    "sku": "P-SONA-10KG",
+    "name": "Sona Masoori Rice",
+    "pack_size": "10kg",
+    "price_per_carton": 2600,
+    "aliases": [
+      "sona masuri",
+      "sona masoori"
+    ]
+  },
+  {
+    "sku": "P-SONA-25KG",
+    "name": "Sona Masoori Rice",
+    "pack_size": "25kg",
+    "price_per_carton": 3200,
+    "aliases": [
+      "sona masuri",
+      "sona masoori"
+    ]
+  },
+  {
+    "sku": "P-GNUT-1L",
+    "name": "Groundnut Oil",
+    "pack_size": "1L",
+    "price_per_carton": 2700,
+    "aliases": [
+      "moongphali tel",
+      "palli nune",
+      "peanut oil"
+    ]
+  },
+  {
+    "sku": "P-TURM-100",
+    "name": "Turmeric Powder",
+    "pack_size": "100g",
+    "price_per_carton": 1400,
+    "aliases": [
+      "haldi",
+      "pasupu"
+    ]
+  },
+  {
+    "sku": "P-TURM-200",
+    "name": "Turmeric Powder",
+    "pack_size": "200g",
+    "price_per_carton": 2600,
+    "aliases": [
+      "haldi",
+      "pasupu"
+    ]
+  },
+  {
+    "sku": "P-CHILLI-100",
+    "name": "Red Chilli Powder",
+    "pack_size": "100g",
+    "price_per_carton": 1500,
+    "aliases": [
+      "mirchi powder",
+      "lal mirch",
+      "karam",
+      "chilli powder"
+    ]
+  },
+  {
+    "sku": "P-CHILLI-200",
+    "name": "Red Chilli Powder",
+    "pack_size": "200g",
+    "price_per_carton": 2800,
+    "aliases": [
+      "mirchi powder",
+      "lal mirch",
+      "karam",
+      "chilli powder"
+    ]
+  },
+  {
+    "sku": "P-JAGG-1KG",
+    "name": "Jaggery",
+    "pack_size": "1kg",
+    "price_per_carton": 1900,
+    "aliases": [
+      "gud",
+      "bellam"
+    ]
+  },
+  {
+    "sku": "P-BESAN-500",
+    "name": "Besan",
+    "pack_size": "500g",
+    "price_per_carton": 1200,
+    "aliases": [
+      "gram flour",
+      "senaga pindi"
+    ]
+  },
+  {
+    "sku": "P-MAIDA-1KG",
+    "name": "Maida",
+    "pack_size": "1kg",
+    "price_per_carton": 1000,
+    "aliases": [
+      "all purpose flour",
+      "refined flour"
+    ]
+  },
+  {
+    "sku": "P-COCO-500",
+    "name": "Coconut Oil",
+    "pack_size": "500ml",
+    "price_per_carton": 2900,
+    "aliases": [
+      "nariyal tel",
+      "kobbari nune"
+    ]
+  },
+  {
+    "sku": "P-PASTE-100",
+    "name": "Herbal Toothpaste",
+    "pack_size": "100g",
+    "price_per_carton": 2000,
+    "aliases": [
+      "toothpaste",
+      "manjan"
+    ]
   }
 ]

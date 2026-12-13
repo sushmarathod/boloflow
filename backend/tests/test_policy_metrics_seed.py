@@ -100,8 +100,10 @@ def test_seed_demo_facts():
     retailers = json.loads((seed / "retailers.json").read_text())
     inventory = {i["sku"]: i["available_cartons"] for i in json.loads((seed / "inventory.json").read_text())}
     products = json.loads((seed / "products.json").read_text())
-    assert len(retailers) == 25 and len(products) == 15
+    assert len(retailers) == 45 and len(products) == 36
     assert retailers[0] == {**retailers[0], "retailer_id": "R001", "name": "Sharma Traders"}
     assert any(r["name"] == "Sharma General Stores" for r in retailers)
-    assert inventory["P-OATS-1KG"] == 14
-    assert all(n >= 50 for sku, n in inventory.items() if sku != "P-OATS-1KG")
+    assert inventory["P-OATS-1KG"] == 14 and inventory["P-SONA-25KG"] == 8  # deliberate shortages
+    assert all(n >= 50 for sku, n in inventory.items() if sku not in ("P-OATS-1KG", "P-SONA-25KG"))
+    assert {p["sku"] for p in products} == set(inventory)
+    assert all(p["aliases"] for p in products)

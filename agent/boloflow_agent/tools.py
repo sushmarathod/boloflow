@@ -96,6 +96,36 @@ async def _write(tool_context: ToolContext, path: str, body: dict) -> dict:
 
 # ---------------- read-only tools ----------------
 
+# Match confidence for search results (backend score 0-100, token-set similarity).
+GOOD_MATCH = 85      # at or above: the name really is in the list
+TIE_GAP = 8          # another result this close to the best one makes the name ambiguous
+CLOSEST_MIN = 65     # weaker hits are only look-alike spellings ("Maggi" vs "Maida"): not offered
+
+
+def _classify(result: dict, key: str) -> dict:
+    """Turn the backend's ranked list into {"match": found|ambiguous|not_found, ...}.
+
+    found: one clear match, `results` holds only it (all pack sizes for a product).
+    ambiguous: several equally good matches in `results`; ask the user which one.
+    not_found: nothing good; `results` is empty and `closest` has up to 2 near names to offer.
+    """
+    if result.get("status") == "error":
+        return result
+    hits = result.get("results", [])
+    best: dict[str, float] = {}
+    for h in hits:  # one score per name (products repeat per pack size)
+        best.setdefault(h[key], h["score"])
+    ranked = sorted(best.items(), key=lambda kv: kv[1], reverse=True)
+    if not ranked or ranked[0][1] < GOOD_MATCH:
+        names = [n for n, sc in ranked if sc >= CLOSEST_MIN][:2]
+        return {"status": "ok", "match": "not_found", "results": [],
+                "closest": [h for h in hits if h[key] in names]}
+    top = ranked[0][1]
+    keep = {n for n, sc in ranked if top - sc < TIE_GAP}
+    return {"status": "ok", "match": "found" if len(keep) == 1 else "ambiguous",
+            "results": [h for h in hits if h[key] in keep]}
+
+
 async def search_retailer(name: str, tool_context: ToolContext) -> dict:
     """Find a retailer (shop) by its spoken name, tolerant of misspellings.
 
@@ -103,24 +133,29 @@ async def search_retailer(name: str, tool_context: ToolContext) -> dict:
       name: The shop name as the user said it, e.g. "Sharma Traders".
 
     Returns:
-      {"results": [{"retailer_id", "name", "area", "score"}]}, best match first (score 0-100).
-      Several close scores mean the name is ambiguous: ask the user which one.
+      {"match": "found" | "ambiguous" | "not_found", "results": [{"retailer_id", "name", "area",
+      "score"}], "closest": [...]}.
+      found: use the one result. ambiguous: ask which of the results (say name and area).
+      not_found: the shop is NOT in the list; `closest` has up to 2 similar shops to offer.
     """
-    return await _read(tool_context, "/retailers/search", {"q": name})
+    return _classify(await _read(tool_context, "/retailers/search", {"q": name}), "retailer_id")
 
 
 async def search_product(name: str, tool_context: ToolContext) -> dict:
-    """Find a product by its spoken name. Returns every pack size of each matching product.
+    """Find a product by its spoken name (English, Hindi or Telugu names such as "haldi" or
+    "cheeni" work too). Returns every pack size of each matching product.
 
     Args:
-      name: The product name as the user said it, e.g. "Masala Oats".
+      name: The product name as the user said it, e.g. "Masala Oats". Leave out the quantity.
 
     Returns:
-      {"results": [{"sku", "name", "pack_size", "price", "score"}]}. `price` is INR per carton.
-      If the product comes in more than one pack size and the user didn't say which,
-      ask them (e.g. "500g ya 1kg?").
+      {"match": "found" | "ambiguous" | "not_found", "results": [{"sku", "name", "pack_size",
+      "price", "score"}], "closest": [...]}. `price` is INR per carton.
+      found: one product; if it has several pack sizes and the user didn't say which, ask
+      (e.g. "five hundred gram ya one kg?"). ambiguous: ask which product.
+      not_found: the product is NOT in the catalogue; `closest` has up to 2 similar products.
     """
-    return await _read(tool_context, "/products/search", {"q": name})
+    return _classify(await _read(tool_context, "/products/search", {"q": name}), "name")
 
 
 async def check_stock(sku: str, tool_context: ToolContext) -> dict:
@@ -178,6 +213,21 @@ async def check_approval_updates(tool_context: ToolContext) -> dict:
 
 
 # ---------------- write tools: call ONLY after the user confirms the read-back ----------------
+
+async def add_retailer(name: str, area: str, tool_context: ToolContext) -> dict:
+    """Add a new shop that is not in the list. Call ONLY after search_retailer said not_found
+    and the user said yes to adding this exact name and area.
+
+    Args:
+      name: Shop name as the user confirmed it, e.g. "Anand Kirana".
+      area: Hyderabad area of the shop, e.g. "Kukatpally". Ask the user if you don't know it.
+
+    Returns:
+      {"retailer_id", "name", "area", "credit_limit", "status": "created"}. Use this
+      retailer_id for the visit and order.
+    """
+    return await _write(tool_context, "/retailers", {"name": name, "area": area})
+
 
 async def log_visit(retailer_id: str, notes: str, tool_context: ToolContext) -> dict:
     """Log that the user visited a shop today. Only call after the user confirmed.
@@ -290,5 +340,5 @@ async def finish_task(language: str, success: bool, tool_context: ToolContext) -
 
 ALL_TOOLS = [
     search_retailer, search_product, check_stock, get_retailer_dues, check_approval_updates,
-    log_visit, create_order, set_payment_due, schedule_visit, finish_task,
+    add_retailer, log_visit, create_order, set_payment_due, schedule_visit, finish_task,
 ]

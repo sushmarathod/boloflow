@@ -58,5 +58,89 @@
   {
     "sku": "P-SALT-1KG",
     "available_cartons": 153
+  },
+  {
+    "sku": "P-SOOJI-500",
+    "available_cartons": 190
+  },
+  {
+    "sku": "P-SOOJI-1KG",
+    "available_cartons": 192
+  },
+  {
+    "sku": "P-IDLI-1KG",
+    "available_cartons": 188
+  },
+  {
+    "sku": "P-POHA-500",
+    "available_cartons": 234
+  },
+  {
+    "sku": "P-SUGAR-1KG",
+    "available_cartons": 238
+  },
+  {
+    "sku": "P-SUGAR-5KG",
+    "available_cartons": 146
+  },
+  {
+    "sku": "P-CHANA-1KG",
+    "available_cartons": 113
+  },
+  {
+    "sku": "P-MOONG-1KG",
+    "available_cartons": 142
+  },
+  {
+    "sku": "P-URAD-1KG",
+    "available_cartons": 184
+  },
+  {
+    "sku": "P-SONA-10KG",
+    "available_cartons": 228
+  },
+  {
+    "sku": "P-SONA-25KG",
+    "available_cartons": 8
+  },
+  {
+    "sku": "P-GNUT-1L",
+    "available_cartons": 159
+  },
+  {
+    "sku": "P-TURM-100",
+    "available_cartons": 158
+  },
+  {
+    "sku": "P-TURM-200",
+    "available_cartons": 122
+  },
+  {
+    "sku": "P-CHILLI-100",
+    "available_cartons": 216
+  },
+  {
+    "sku": "P-CHILLI-200",
+    "available_cartons": 72
+  },
+  {
+    "sku": "P-JAGG-1KG",
+    "available_cartons": 190
+  },
+  {
+    "sku": "P-BESAN-500",
+    "available_cartons": 139
+  },
+  {
+    "sku": "P-MAIDA-1KG",
+    "available_cartons": 114
+  },
+  {
+    "sku": "P-COCO-500",
+    "available_cartons": 228
+  },
+  {
+    "sku": "P-PASTE-100",
+    "available_cartons": 93
   }
 ]

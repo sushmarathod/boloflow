@@ -137,8 +137,9 @@ Base URL: `BACKEND_URL` (local: `http://localhost:8080`). All bodies are JSON. E
 
 | Method | Path | Purpose | Key response fields |
 |---|---|---|---|
-| GET | `/retailers/search?q=sharma` | Fuzzy match a spoken retailer name | `[{retailer_id, name, area, score}]` |
-| GET | `/products/search?q=masala oats` | Fuzzy match a product; returns all pack sizes | `[{sku, name, pack_size, price, score}]` |
+| GET | `/retailers/search?q=sharma` | Fuzzy match a spoken retailer name (token-set score; below 85 = not really in the list) | `[{retailer_id, name, area, score}]` |
+| GET | `/products/search?q=masala oats` | Fuzzy match a product name or alias ("haldi", "cheeni"); returns all pack sizes | `[{sku, name, pack_size, price, score}]` |
+| POST | `/retailers` | Add a new shop (`name`, `area`) after the rep confirms; starts with no dues and `policies.new_retailer_credit_limit`. 409 if the same name and area exist | `{retailer_id, name, area, credit_limit, status: "created"}` |
 | GET | `/inventory/{sku}` | Stock available | `{sku, available_cartons}` |
 | GET | `/ledger/{retailer_id}` | Outstanding dues, credit limit | `{retailer_id, outstanding, credit_limit, overdue}` |
 | POST | `/visits` | Log a store visit | `{visit_id, status}` |

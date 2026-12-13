@@ -23,6 +23,19 @@ class RetailerMatch(BaseModel):
     score: float
 
 
+class RetailerIn(WriteRequest):
+    name: str = Field(min_length=2, max_length=80)
+    area: str = Field(min_length=2, max_length=60)
+
+
+class RetailerOut(BaseModel):
+    retailer_id: str
+    name: str
+    area: str
+    credit_limit: float
+    status: str
+
+
 class ProductMatch(BaseModel):
     sku: str
     name: str
